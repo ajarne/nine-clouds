@@ -1,0 +1,10 @@
+{
+  "environment": [
+    { "type": "env", "key": "CHROME_PATH" }
+  ],
+  "setup": {
+    "macos": ["npm ci"],
+    "linux": ["npm ci"],
+    "windows": ["npm ci"]
+  }
+}

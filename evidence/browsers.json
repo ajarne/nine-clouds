@@ -1,0 +1,16 @@
+{
+ "firefox": {
+  "version": "162.0",
+  "clouds": 7,
+  "errors": [],
+  "home": 5,
+  "stored": 1
+ },
+ "webkit": {
+  "version": "2.52.6",
+  "errors": [],
+  "home": 4,
+  "clouds": 7,
+  "stored": 1
+ }
+}

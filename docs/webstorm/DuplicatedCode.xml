@@ -1,0 +1,50 @@
+<problems>
+<problem>
+  <file>file://$PROJECT_DIR$/src/app.ts</file>
+  <line>575</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/app.ts" />
+  <problem_class id="DuplicatedCode" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Duplicated code fragment</problem_class>
+  <description>Duplicate code: lines 575-579</description>
+  <highlighted_element>this.stage.setField(this.sky.field, this.sky.seeds[0]! * 31 + this.sky.seeds[1]!);</highlighted_element>
+  <language>TypeScript</language>
+  <offset>4</offset>
+  <length>82</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/board/board.ts</file>
+  <line>111</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/board/board.ts" />
+  <problem_class id="DuplicatedCode" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Duplicated code fragment</problem_class>
+  <description>Duplicate code: lines 111-115</description>
+  <highlighted_element>this.stage.setField(this.sky.field, this.sky.seeds[0]! * 31 + this.sky.seeds[1]!);</highlighted_element>
+  <language>TypeScript</language>
+  <offset>6</offset>
+  <length>82</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/render/mesh.ts</file>
+  <line>62</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/render/mesh.ts" />
+  <problem_class id="DuplicatedCode" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Duplicated code fragment</problem_class>
+  <description>Duplicate code: lines 62-71</description>
+  <highlighted_element>const ux = b[0] - a[0];</highlighted_element>
+  <language>TypeScript</language>
+  <offset>4</offset>
+  <length>23</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/render/mesh.ts</file>
+  <line>306</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/render/mesh.ts" />
+  <problem_class id="DuplicatedCode" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Duplicated code fragment</problem_class>
+  <description>Duplicate code: lines 306-315</description>
+  <highlighted_element>const ux = b[0] - a[0];</highlighted_element>
+  <language>TypeScript</language>
+  <offset>4</offset>
+  <length>23</length>
+</problem>
+</problems>

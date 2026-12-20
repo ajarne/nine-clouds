@@ -1,0 +1,11 @@
+{
+ "skies": 122,
+ "heat": {
+  "lamps": 0.68,
+  "casual": 3.27
+ },
+ "cold": {
+  "lamps": 3.65,
+  "casual": 3.29
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "nine-clouds",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nine Clouds: a one-minute booth game about reading sightlines and rationing cover.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/inline.ts",
+    "preview": "vite preview --port 4173",
+    "check": "tsc --noEmit",
+    "verify": "npm run build && npm test && npm run e2e",
+    "test": "node --test tests/*.test.ts",
+    "e2e": "node tools/e2e.ts",
+    "rehearsal": "npm run build && node --test --test-concurrency=1 tools/booth/rehearsal.test.ts",
+    "rehearsal:webstorm": "npm run build && node tools/booth/webstorm.ts",
+    "layout": "node tools/layout.ts",
+    "bots": "node tools/bots.ts",
+    "skies": "node tools/make-skies.ts",
+    "pictures": "node tools/shots.ts",
+    "docs": "node tools/docs.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.66.0",
+    "quickjs-emscripten": "^0.32.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

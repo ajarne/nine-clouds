@@ -1,0 +1,61 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/src/sim/math.ts</file>
+  <line>64</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/sim/math.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused function smooth01</description>
+  <highlighted_element>smooth01</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>8</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/src/sim/math.ts</file>
+  <line>112</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/sim/math.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused function hash32</description>
+  <highlighted_element>hash32</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/sim/planner.ts</file>
+  <line>351</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/sim/planner.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused function losses</description>
+  <highlighted_element>losses</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>6</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/render/renderer.ts</file>
+  <line>690</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/render/renderer.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused method dispose</description>
+  <highlighted_element>dispose</highlighted_element>
+  <language>JavaScript</language>
+  <offset>2</offset>
+  <length>7</length>
+</problem>
+<problem>
+  <file>file://$PROJECT_DIR$/src/sim/bots.ts</file>
+  <line>423</line>
+  <module>nine-clouds</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/sim/bots.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused function homeCount</description>
+  <highlighted_element>homeCount</highlighted_element>
+  <language>JavaScript</language>
+  <offset>16</offset>
+  <length>9</length>
+</problem>
+</problems>

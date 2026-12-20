@@ -1,0 +1,656 @@
+{
+ "sessions": 230,
+ "speed": 16,
+ "lostContexts": 23,
+ "errors": [],
+ "samples": [
+  {
+   "session": 0,
+   "minutes": 0,
+   "heapMB": 2.61,
+   "nodes": 302,
+   "listeners": 50,
+   "documents": 3,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 10,
+   "flights": 0,
+   "rss": {
+    "browser": 192,
+    "renderer": 266,
+    "GPU": 213,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 51,
+    "audio.mojom.AudioService": 89
+   },
+   "scriptP50": 1.5,
+   "scriptP99": 2.3,
+   "frameP50": 50,
+   "frameP95": 100.1
+  },
+  {
+   "session": 10,
+   "minutes": 0.9,
+   "heapMB": 4.14,
+   "nodes": 468,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 27,
+   "flights": 10,
+   "rss": {
+    "browser": 192,
+    "renderer": 290,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.7,
+   "scriptP99": 5.4,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 20,
+   "minutes": 1.83,
+   "heapMB": 4.19,
+   "nodes": 458,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 27,
+   "flights": 20,
+   "rss": {
+    "browser": 192,
+    "renderer": 290,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 5,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 30,
+   "minutes": 2.72,
+   "heapMB": 4.36,
+   "nodes": 464,
+   "listeners": 90,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 38,
+   "flights": 30,
+   "rss": {
+    "browser": 192,
+    "renderer": 292,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 3.8,
+   "frameP50": 33.3,
+   "frameP95": 33.4
+  },
+  {
+   "session": 40,
+   "minutes": 3.64,
+   "heapMB": 4.29,
+   "nodes": 464,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 27,
+   "flights": 40,
+   "rss": {
+    "browser": 192,
+    "renderer": 290,
+    "GPU": 221,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 6.3,
+   "frameP50": 33.4,
+   "frameP95": 66.7
+  },
+  {
+   "session": 50,
+   "minutes": 4.59,
+   "heapMB": 4.24,
+   "nodes": 464,
+   "listeners": 80,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 21,
+   "flights": 50,
+   "rss": {
+    "browser": 192,
+    "renderer": 292,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 6,
+   "frameP50": 33.3,
+   "frameP95": 66.6
+  },
+  {
+   "session": 60,
+   "minutes": 5.58,
+   "heapMB": 4.44,
+   "nodes": 464,
+   "listeners": 81,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 30,
+   "flights": 60,
+   "rss": {
+    "browser": 192,
+    "renderer": 292,
+    "GPU": 221,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.7,
+   "scriptP99": 7.3,
+   "frameP50": 33.4,
+   "frameP95": 66.7
+  },
+  {
+   "session": 70,
+   "minutes": 6.57,
+   "heapMB": 4.35,
+   "nodes": 464,
+   "listeners": 71,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 21,
+   "flights": 70,
+   "rss": {
+    "browser": 193,
+    "renderer": 291,
+    "GPU": 223,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 7.1,
+   "frameP50": 33.4,
+   "frameP95": 66.7
+  },
+  {
+   "session": 80,
+   "minutes": 7.46,
+   "heapMB": 4.38,
+   "nodes": 464,
+   "listeners": 79,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 30,
+   "flights": 80,
+   "rss": {
+    "browser": 193,
+    "renderer": 293,
+    "GPU": 223,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 4.8,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 90,
+   "minutes": 8.37,
+   "heapMB": 4.55,
+   "nodes": 464,
+   "listeners": 89,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 40,
+   "flights": 90,
+   "rss": {
+    "browser": 193,
+    "renderer": 293,
+    "GPU": 221,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 4.4,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 100,
+   "minutes": 9.25,
+   "heapMB": 4.43,
+   "nodes": 464,
+   "listeners": 68,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 31,
+   "flights": 100,
+   "rss": {
+    "browser": 193,
+    "renderer": 292,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 4.5,
+   "frameP50": 33.3,
+   "frameP95": 33.4
+  },
+  {
+   "session": 110,
+   "minutes": 10.14,
+   "heapMB": 4.46,
+   "nodes": 464,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 31,
+   "flights": 110,
+   "rss": {
+    "browser": 193,
+    "renderer": 294,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 3.7,
+   "frameP50": 33.3,
+   "frameP95": 33.4
+  },
+  {
+   "session": 120,
+   "minutes": 11.06,
+   "heapMB": 4.64,
+   "nodes": 464,
+   "listeners": 90,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 45,
+   "flights": 120,
+   "rss": {
+    "browser": 193,
+    "renderer": 294,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 5.3,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 130,
+   "minutes": 11.97,
+   "heapMB": 4.52,
+   "nodes": 464,
+   "listeners": 70,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 32,
+   "flights": 130,
+   "rss": {
+    "browser": 193,
+    "renderer": 292,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 5.3,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 140,
+   "minutes": 12.85,
+   "heapMB": 4.54,
+   "nodes": 464,
+   "listeners": 79,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 35,
+   "flights": 140,
+   "rss": {
+    "browser": 193,
+    "renderer": 292,
+    "GPU": 221,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 4.2,
+   "frameP50": 33.3,
+   "frameP95": 33.4
+  },
+  {
+   "session": 150,
+   "minutes": 13.75,
+   "heapMB": 4.7,
+   "nodes": 464,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 35,
+   "flights": 150,
+   "rss": {
+    "browser": 193,
+    "renderer": 291,
+    "GPU": 220,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 4.9,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 160,
+   "minutes": 14.65,
+   "heapMB": 4.54,
+   "nodes": 464,
+   "listeners": 79,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 36,
+   "flights": 160,
+   "rss": {
+    "browser": 193,
+    "renderer": 293,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 5,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 170,
+   "minutes": 15.54,
+   "heapMB": 4.56,
+   "nodes": 467,
+   "listeners": 79,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 36,
+   "flights": 170,
+   "rss": {
+    "browser": 193,
+    "renderer": 294,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 4.6,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 180,
+   "minutes": 16.48,
+   "heapMB": 4.7,
+   "nodes": 467,
+   "listeners": 89,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 58,
+   "flights": 180,
+   "rss": {
+    "browser": 193,
+    "renderer": 293,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 6,
+   "frameP50": 33.3,
+   "frameP95": 50.1
+  },
+  {
+   "session": 190,
+   "minutes": 17.4,
+   "heapMB": 4.58,
+   "nodes": 467,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 38,
+   "flights": 190,
+   "rss": {
+    "browser": 193,
+    "renderer": 292,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 54,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.6,
+   "scriptP99": 5.8,
+   "frameP50": 33.3,
+   "frameP95": 50.1
+  },
+  {
+   "session": 200,
+   "minutes": 18.35,
+   "heapMB": 4.59,
+   "nodes": 467,
+   "listeners": 78,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 34,
+   "flights": 200,
+   "rss": {
+    "browser": 193,
+    "renderer": 293,
+    "GPU": 222,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 53,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.7,
+   "scriptP99": 6.5,
+   "frameP50": 33.3,
+   "frameP95": 50.1
+  },
+  {
+   "session": 210,
+   "minutes": 19.22,
+   "heapMB": 4.73,
+   "nodes": 467,
+   "listeners": 90,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 49,
+   "flights": 210,
+   "rss": {
+    "browser": 193,
+    "renderer": 296,
+    "GPU": 223,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 54,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 4.3,
+   "frameP50": 33.3,
+   "frameP95": 50
+  },
+  {
+   "session": 220,
+   "minutes": 20.09,
+   "heapMB": 4.6,
+   "nodes": 467,
+   "listeners": 81,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 40,
+   "flights": 220,
+   "rss": {
+    "browser": 193,
+    "renderer": 294,
+    "GPU": 223,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 54,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 4.1,
+   "frameP50": 33.3,
+   "frameP95": 49.9
+  },
+  {
+   "session": 230,
+   "minutes": 20.99,
+   "heapMB": 4.61,
+   "nodes": 467,
+   "listeners": 79,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 40,
+   "flights": 230,
+   "rss": {
+    "browser": 193,
+    "renderer": 294,
+    "GPU": 223,
+    "network.mojom.NetworkService": 102,
+    "storage.mojom.StorageService": 54,
+    "audio.mojom.AudioService": 90
+   },
+   "scriptP50": 0.5,
+   "scriptP99": 5.1,
+   "frameP50": 33.3,
+   "frameP95": 50
+  }
+ ]
+}

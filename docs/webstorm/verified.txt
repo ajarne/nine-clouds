@@ -1,0 +1,65 @@
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Playbook' profile
+Analyzing code in …/src/render/recover.ts
+Analyzing code in …/src/sim/bots.ts
+Analyzing code in …/src/render/mesh.ts
+Analyzing code in …/src/sim/playback.ts
+Analyzing code in …/src/render/renderer.ts
+Analyzing code in …/src/sim/math.ts
+Analyzing code in …/src/render/stage.ts
+Analyzing code in …/src/app.ts
+Analyzing code in …/src/sim/planner.ts
+Analyzing code in …/src/board/board.ts
+Done.
+Clear  DuplicatedCode
+Clear  JSUnusedGlobalSymbols
+
+Later inspection · selected command-line output
+Starting up WebStorm 2026.3.2 (build WS-263.9005.87)…done.
+Inspecting with the 'Playbook' profile
+Scanning scope…
+Analyzing code in …/src/render/batch.ts
+Analyzing code in …/src/render/shaders.ts
+Analyzing code in …/src/render/mood.ts
+Analyzing code in …/src/main.ts
+Analyzing code in …/src/sim/bots.ts
+Analyzing code in …/src/sim/lesson.ts
+Analyzing code in …/src/app.ts
+Analyzing code in …/src/render/recover.ts
+Analyzing code in …/src/sim/run.ts
+Analyzing code in …/src/sim/coach.ts
+Analyzing code in …/src/sim/field.ts
+Analyzing code in …/src/sim/tempo.ts
+Analyzing code in …/src/sim/daily.ts
+Analyzing code in …/src/sim/path.ts
+Analyzing code in …/src/sim/rules.ts
+Analyzing code in …/src/render/renderer.ts
+Analyzing code in …/src/render/letters.ts
+Analyzing code in …/src/sim/math.ts
+Analyzing code in …/src/render/stage.ts
+Analyzing code in …/src/render/view.ts
+Analyzing code in …/src/sim/sky.ts
+Analyzing code in …/src/ui/race.ts
+Analyzing code in …/src/render/mesh.ts
+Analyzing code in …/src/audio/sound.ts
+Analyzing code in …/src/ui/style.css
+Analyzing code in …/src/board/board.ts
+Analyzing code in …/src/sim/planner.ts
+Analyzing code in …/src/render/pace.ts
+Analyzing code in …/src/render/gl.ts
+Analyzing code in …/src/sim/skies.ts
+Analyzing code in …/src/sim/gen.ts
+Analyzing code in …/src/sim/judge.ts
+Analyzing code in …/src/ui/icons.ts
+Analyzing code in …/src/sim/playback.ts
+Analyzing code in …/src/fonts/OFL-Kodchasan.txt
+Analyzing code in …/src/ui/qr.ts
+Analyzing code in …/src/store/bus.ts
+Analyzing code in …/src/store/names.ts
+Analyzing code in …/src/ui/ui.ts
+Analyzing code in …/src/fonts/OFL-BagelFatOne.txt
+Analyzing code in …/src/store/share.ts
+Analyzing code in …/src/store/store.ts
+Done.
+Clear  DuplicatedCode
+Clear  JSUnusedGlobalSymbols

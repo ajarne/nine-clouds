@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: The file for the booth is what the source builds
+        run: git diff --exit-code booth/
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run e2e
+      - run: node tools/offline-test.ts
+      - run: node tools/host-test.ts
+      - run: node tools/crash-test.ts 3

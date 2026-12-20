@@ -1,0 +1,16 @@
+# Node
+node_modules/
+dist/
+pictures/
+*.log
+
+# IDE: shared configuration is committed, personal state is not
+.idea/workspace.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/dataSources.local.xml
+.idea/httpRequests/
+.air/worktrees/
+.air/index/
+.DS_Store

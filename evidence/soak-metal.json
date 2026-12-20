@@ -1,0 +1,88 @@
+{
+ "sessions": 20,
+ "speed": 24,
+ "lostContexts": 4,
+ "errors": [],
+ "samples": [
+  {
+   "session": 0,
+   "minutes": 0,
+   "heapMB": 2.5,
+   "nodes": 347,
+   "listeners": 56,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 10,
+   "flights": 0,
+   "rss": {},
+   "scriptP50": 0.3,
+   "scriptP99": 0.4,
+   "frameP50": 16.7,
+   "frameP95": 150
+  },
+  {
+   "session": 10,
+   "minutes": 0.37,
+   "heapMB": 4.26,
+   "nodes": 536,
+   "listeners": 132,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 69,
+   "flights": 10,
+   "rss": {},
+   "scriptP50": 0.2,
+   "scriptP99": 4.5,
+   "frameP50": 16.7,
+   "frameP95": 16.8
+  },
+  {
+   "session": 20,
+   "minutes": 0.73,
+   "heapMB": 4.27,
+   "nodes": 516,
+   "listeners": 117,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 60,
+   "flights": 20,
+   "rss": {},
+   "scriptP50": 0.2,
+   "scriptP99": 4.6,
+   "frameP50": 16.7,
+   "frameP95": 16.7
+  },
+  {
+   "session": 20,
+   "minutes": 0.76,
+   "heapMB": 4.25,
+   "nodes": 524,
+   "listeners": 76,
+   "documents": 1,
+   "gl": {
+    "textures": 24,
+    "framebuffers": 16,
+    "programs": 13
+   },
+   "voices": 19,
+   "flights": 20,
+   "rss": {},
+   "scriptP50": 0.2,
+   "scriptP99": 0.6,
+   "frameP50": 16.7,
+   "frameP95": 16.7
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "skies": 122,
+ "opening": 3.4,
+ "openings": [
+  {
+   "opening": 99,
+   "wait": 5.6,
+   "novice": 1.68,
+   "casual": 3.27,
+   "reader": 4.93,
+   "firstLight": 0.143
+  },
+  {
+   "opening": 3.4,
+   "wait": 3.4,
+   "novice": 1.73,
+   "casual": 3.24,
+   "reader": 4.93,
+   "firstLight": 0.116
+  },
+  {
+   "opening": 2.5,
+   "wait": 2.5,
+   "novice": 1.74,
+   "casual": 3.29,
+   "reader": 4.93,
+   "firstLight": 0.111
+  },
+  {
+   "opening": 2,
+   "wait": 2,
+   "novice": 1.79,
+   "casual": 3.29,
+   "reader": 4.93,
+   "firstLight": 0.119
+  },
+  {
+   "opening": 1.5,
+   "wait": 1.5,
+   "novice": 1.79,
+   "casual": 3.27,
+   "reader": 4.95,
+   "firstLight": 0.141
+  },
+  {
+   "opening": 1.2,
+   "wait": 1.2,
+   "novice": 1.74,
+   "casual": 3.25,
+   "reader": 4.94,
+   "firstLight": 0.367
+  }
+ ],
+ "mark": {
+  "skies": 366,
+  "wrong": 0,
+  "wrongAtFirst": 187,
+  "beside": 0.943,
+  "anywhere": 0.033,
+  "shownAfter": 0.9,
+  "secondsToLight": 2.5
+ },
+ "seconds": {
+  "opening": 3.4,
+  "look": 5.6,
+  "rush": 5.2,
+  "near": 27.7,
+  "landing": 4.7,
+  "total": 46.7
+ },
+ "longest": {
+  "plain": 7.6,
+  "now": 2.9
+ },
+ "worlds": [
+  {
+   "speed": 1,
+   "novice": 1.73,
+   "casual": 3.24,
+   "reader": 4.93,
+   "firstLight": 0.116
+  },
+  {
+   "speed": 1.1,
+   "novice": 1.62,
+   "casual": 3.19,
+   "reader": 4.93,
+   "firstLight": 0.128
+  },
+  {
+   "speed": 1.2,
+   "novice": 1.49,
+   "casual": 3.13,
+   "reader": 4.92,
+   "firstLight": 0.139
+  },
+  {
+   "speed": 1.35,
+   "novice": 1.41,
+   "casual": 3.1,
+   "reader": 4.86,
+   "firstLight": 0.157
+  },
+  {
+   "speed": 1.5,
+   "novice": 1.36,
+   "casual": 3.07,
+   "reader": 4.86,
+   "firstLight": 0.165
+  }
+ ]
+}

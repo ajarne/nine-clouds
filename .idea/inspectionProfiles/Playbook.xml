@@ -1,0 +1,4 @@
+<profile version="1.0">
+  <option name="myName" value="Playbook" />
+  <inspection_tool class="DuplicatedCode" enabled="true" level="WARNING" enabled_by_default="true" />
+</profile>

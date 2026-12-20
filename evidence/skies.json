@@ -1,0 +1,22 @@
+{
+ "wanted": 366,
+ "boardsBuilt": [
+  2521,
+  32235,
+  21657
+ ],
+ "boardsKept": [
+  1338,
+  1338,
+  1338
+ ],
+ "skiesTried": 2286,
+ "refused": {
+  "novice": 684,
+  "casual": 149,
+  "par": 819,
+  "on squad": 35,
+  "mark": 45,
+  "no triple": 188
+ }
+}
