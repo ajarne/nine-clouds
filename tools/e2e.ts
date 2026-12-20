@@ -31,6 +31,9 @@ async function open(opts: { touch?: boolean; w?: number; h?: number; query?: str
   return { page, cdp: await ctx.newCDPSession(page) };
 }
 const phase = (page: Page, p: string, ms = 30000): Promise<unknown> => page.waitForFunction(`nine.phase === '${p}'`, undefined, { timeout: ms });
+// Slow renderers can take longer than wall time to finish the opening flight.
+const readyToPlace = (page: Page): Promise<unknown> =>
+  page.waitForFunction("nine.phase === 'play' && nine.run.tick >= nine.run.field.open", undefined, { timeout: 30000 });
 const num = async (page: Page, s: string): Promise<number> => (await page.evaluate(s)) as number;
 
 await check('one tap with a finger starts the flight', async () => {
@@ -44,11 +47,10 @@ await check('one tap with a finger starts the flight', async () => {
 await check('a finger aims while it is down and the cloud opens where it lifts', async () => {
   const { page, cdp } = await open({ touch: true });
   await page.touchscreen.tap(320, 200);
-  await phase(page, 'play');
-  await page.waitForTimeout(1700);
+  await readyToPlace(page);
   const touch = (type: string, x: number, y: number): Promise<unknown> => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] } as never);
   await touch('touchStart', 200, 120);
-  await page.waitForTimeout(120);
+  await page.waitForFunction('nine.pointer.down');
   assert.equal(await num(page, 'nine.run.cloudsLeft'), 9, 'nothing opens before the finger lifts');
   await touch('touchMove', 300, 150);
   await touch('touchMove', 400, 180);
@@ -64,8 +66,7 @@ await check('a finger aims while it is down and the cloud opens where it lifts',
 await check('mouse: left click places at once, right click does nothing, nine is the end', async () => {
   const { page } = await open({});
   await page.mouse.click(320, 200);
-  await phase(page, 'play');
-  await page.waitForTimeout(1700);
+  await readyToPlace(page);
   await page.mouse.click(300, 200, { button: 'right' });
   await page.waitForTimeout(120);
   assert.equal(await num(page, 'nine.run.cloudsLeft'), 9);
@@ -82,8 +83,7 @@ await check('mouse: left click places at once, right click does nothing, nine is
 await check('portrait: the board turns and taps land where they should', async () => {
   const { page } = await open({ touch: true, w: 360, h: 640 });
   await page.touchscreen.tap(180, 300);
-  await phase(page, 'play');
-  await page.waitForTimeout(1900);
+  await readyToPlace(page);
   assert.equal(await page.evaluate('nine.view.turned'), true);
   await page.touchscreen.tap(180, 560);
   await page.waitForFunction('nine.run.clouds.length === 1', undefined, { timeout: 2000 });
