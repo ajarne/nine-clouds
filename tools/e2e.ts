@@ -55,10 +55,12 @@ await check('a finger aims while it is down and the cloud opens where it lifts',
   await touch('touchMove', 300, 150);
   await touch('touchMove', 400, 180);
   await page.waitForTimeout(60);
+  // The camera can move between release and the next simulation tick.
+  await page.evaluate("addEventListener('pointerup', () => { window.worldAtLift = nine.view.toWorld(400, 180); }, { once: true })");
   await touch('touchEnd', 400, 180);
   await page.waitForFunction('nine.run.clouds.length === 1', undefined, { timeout: 2000 });
   const c = (await page.evaluate('nine.run.clouds[0]')) as { x: number; y: number };
-  const w = (await page.evaluate('nine.view.toWorld(400, 180)')) as [number, number];
+  const w = (await page.evaluate('window.worldAtLift')) as [number, number];
   assert.ok(Math.hypot(c.x - w[0], c.y - w[1]) < 6, `cloud at ${c.x},${c.y}, finger at ${w}`);
   await page.context().close();
 });
