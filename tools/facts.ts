@@ -6,6 +6,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as R from '../src/sim/rules.ts';
 import { SKIES } from '../src/sim/skies.ts';
+import { passFor } from '../src/store/share.ts';
+import { qr } from '../src/ui/qr.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -223,6 +225,18 @@ export function facts(): Record<string, string> {
     set('handoff.resets', int(handoff.lostContexts));
     set('handoff.errors', int(handoff.errors.length));
   }
+  const camera = read<{ rows: Array<{ hand: string; pictures: number; ours: number; other: number; wrong: number; ms: number }> }>('camera');
+  if (camera) {
+    set('camera.count', int(camera.rows[0]!.pictures));
+    for (const r of camera.rows) {
+      set(`camera.${r.hand}`, `${dec((100 * r.ours) / r.pictures)}%`);
+      set(`camera.${r.hand}Other`, `${dec((100 * r.other) / r.pictures)}%`);
+    }
+    set('camera.wrong', int(camera.rows.reduce((n, r) => n + r.wrong, 0)));
+    set('camera.ms', int(Math.max(...camera.rows.map((r) => r.ms))));
+  }
+  /* A pass with a name of ten letters and nine clouds. */
+  set('pass.modules', int(qr(passFor({ sky: 100, name: 'Paper Kite', taps: Array.from({ length: R.CLOUDS }, (_, i) => ({ tick: 400 + i * 600, x: 300 + i * 500, y: 400 })) })).length));
   const hardware = read<{ browser: string; frames: number; medianMs: number; p95Ms: number; maxMs: number; seconds: number; score: number; rival: number }>('hardware');
   if (hardware) {
     set('hardware.chrome', hardware.browser.split('.')[0]!);

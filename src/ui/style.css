@@ -741,6 +741,7 @@ button:focus-visible {
   overflow-y: auto;
   touch-action: pan-y;
   background: rgb(18 20 56 / 0.95);
+  z-index: 3;
 }
 .crew:not(.off) {
   pointer-events: auto !important;
@@ -1221,6 +1222,246 @@ body.board {
 }
 .ranks .acts .done {
   padding: 0 calc(10 * var(--u));
+}
+
+/* The queue's strip: a code that leads to this sky, and a camera that takes the flights back. */
+:root {
+  --strip: calc(216 * var(--u));
+}
+.desk {
+  inset: auto 0 0 !important;
+  height: var(--strip);
+  display: grid;
+  grid-template-columns: auto minmax(0, 0.9fr) auto minmax(0, 1.25fr);
+  align-items: center;
+  column-gap: calc(24 * var(--u));
+  padding: 0 calc(44 * var(--u));
+  background: rgb(20 23 58 / 0.9);
+}
+.desk > * {
+  grid-row: 1;
+}
+.d-code .qr {
+  display: block;
+  width: calc(186 * var(--u));
+  background: var(--paper);
+  fill: var(--ink);
+}
+.desk p {
+  font-size: calc(25 * var(--u));
+  line-height: 1.28;
+  max-width: 21em;
+  text-wrap: balance;
+}
+.desk b {
+  display: block;
+  font-size: calc(36 * var(--u));
+  line-height: 1.2;
+}
+.desk small {
+  display: block;
+  margin-top: calc(4 * var(--u));
+  font-size: calc(20 * var(--u));
+  color: var(--mist);
+}
+.d-lens {
+  position: relative;
+  width: calc(186 * var(--u));
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #0c0e26;
+}
+/* People look for themselves in a mirror. */
+.d-lens video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.d-lens i {
+  --l: calc(24 * var(--u));
+  --t: calc(4 * var(--u));
+  position: absolute;
+  inset: 13%;
+  color: var(--paper);
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / var(--l) var(--t), linear-gradient(currentColor 0 0) 0 0 / var(--t) var(--l),
+    linear-gradient(currentColor 0 0) 100% 0 / var(--l) var(--t), linear-gradient(currentColor 0 0) 100% 0 / var(--t) var(--l),
+    linear-gradient(currentColor 0 0) 0 100% / var(--l) var(--t), linear-gradient(currentColor 0 0) 0 100% / var(--t) var(--l),
+    linear-gradient(currentColor 0 0) 100% 100% / var(--l) var(--t), linear-gradient(currentColor 0 0) 100% 100% / var(--t) var(--l);
+  background-repeat: no-repeat;
+  transition: inset 0.15s, color 0.15s;
+}
+.d-lens.seen i {
+  inset: 6%;
+  color: var(--tip);
+}
+/* The answer lies over the instructions, next to the picture of the phone that it is about. */
+.desk .d-slip {
+  grid-column: 4;
+  align-self: stretch;
+  justify-self: stretch;
+  max-width: none;
+  margin: calc(16 * var(--u)) calc(-28 * var(--u)) calc(16 * var(--u)) 0;
+  padding: 0 calc(28 * var(--u));
+  display: grid;
+  align-content: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+.desk .d-slip.done {
+  background: var(--tip);
+}
+.d-show {
+  grid-column: 4;
+}
+.desk .d-slip b {
+  font: 400 calc(46 * var(--u)) / 1.05 'Bagel Fat One', sans-serif;
+  margin-bottom: calc(6 * var(--u));
+}
+body:not(.between, .board) .desk {
+  opacity: 0;
+  visibility: hidden;
+}
+body.has-desk.between .title,
+body.has-desk.between .ranks {
+  bottom: var(--strip) !important;
+}
+body.has-desk .today {
+  visibility: hidden;
+}
+body.has-desk .b-side {
+  bottom: var(--strip) !important;
+  padding-bottom: calc(18 * var(--u));
+}
+body.has-desk .b-list {
+  --h: calc(62 * var(--u));
+  height: calc(7 * var(--h));
+}
+body.has-desk .b-stock {
+  bottom: calc(28 * var(--u) + var(--strip)) !important;
+}
+body.has-desk .b-take {
+  bottom: calc(104 * var(--u) + var(--strip)) !important;
+}
+/* Flown on a phone: a little phone behind the name. */
+.phone .who::before {
+  content: '';
+  float: right;
+  width: 0.56em;
+  height: 0.94em;
+  margin: 0.24em 0.2em 0 0.5em;
+  border: 0.1em solid;
+  border-radius: 0.16em;
+  opacity: 0.8;
+}
+/* Upright screens: words go below their picture, and the board has the flight, the table and the strip on top of each other. */
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --strip: calc(468 * var(--u));
+  }
+  .desk {
+    grid-template: auto 1fr / 1fr 1fr;
+    gap: calc(14 * var(--u)) calc(30 * var(--u));
+    justify-items: center;
+    align-items: start;
+    text-align: center;
+    padding: calc(24 * var(--u)) calc(30 * var(--u)) calc(16 * var(--u));
+  }
+  .d-code .qr,
+  .d-lens {
+    width: calc(226 * var(--u));
+  }
+  .d-lens {
+    grid-area: 1 / 2;
+  }
+  .d-ask {
+    grid-area: 2 / 1;
+  }
+  .d-show {
+    grid-area: 2 / 2;
+  }
+  .desk p {
+    font-size: calc(23 * var(--u));
+  }
+  .desk b {
+    font-size: calc(33 * var(--u));
+  }
+  .desk .d-slip {
+    grid-area: 2 / 1 / 3 / 3;
+    margin: 0;
+  }
+  .board .b-stock,
+  body.has-desk .b-stock {
+    bottom: calc(100vh - 0.48 * 100vh) !important;
+  }
+  .board .b-take,
+  body.has-desk .b-take {
+    bottom: calc(100vh - 0.47 * 100vh + 60 * var(--u)) !important;
+  }
+  .board .b-side {
+    height: 50%;
+    padding-top: calc(24 * var(--u));
+  }
+  .board .b-list {
+    --h: calc(62 * var(--u));
+  }
+  body.has-desk .b-side {
+    height: calc(58vh - var(--strip));
+  }
+  body.has-desk .b-stock {
+    bottom: 60vh !important;
+  }
+  body.has-desk .b-take {
+    bottom: calc(60vh + 70 * var(--u)) !important;
+  }
+  body.has-desk .b-side h1 {
+    font-size: calc(60 * var(--u));
+  }
+  body.has-desk .b-sky {
+    position: absolute;
+    right: calc(46 * var(--u));
+  }
+  body.has-desk .b-list {
+    --h: calc(58 * var(--u));
+    height: calc(6 * var(--h));
+    margin-top: calc(14 * var(--u));
+  }
+  body.has-desk .b-sum {
+    display: none;
+  }
+}
+
+/* A phone in the queue: the code is the point of this page, so it gets the space. */
+.pass .take .qr {
+  width: calc(330 * var(--u));
+}
+@media (max-aspect-ratio: 86/100) {
+  .pass .take {
+    inset: calc(44 * var(--u)) calc(30 * var(--u)) auto !important;
+    display: grid;
+    justify-items: center;
+    gap: calc(20 * var(--u));
+    text-align: center;
+  }
+  .pass .take .qr {
+    width: min(calc(470 * var(--u)), 74vw, 36vh);
+  }
+  .pass .take p {
+    max-width: 21em;
+  }
+}
+@media (min-aspect-ratio: 14/10) and (max-height: 520px) {
+  .pass .take .qr {
+    width: calc(400 * var(--u));
+  }
+  .pass .take p {
+    max-width: calc(200 * var(--u));
+    font-size: calc(21 * var(--u));
+  }
+  .pass .take b {
+    font-size: calc(26 * var(--u));
+  }
 }
 
 /* The short coach replay uses the same scene as the original flight. */

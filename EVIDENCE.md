@@ -155,7 +155,21 @@ NINE_HARDWARE=1 node tools/soak.ts 20 24 5 evidence/soak-metal.json
 
 The [WebStorm reporter output](evidence/rehearsal/webstorm.txt) and the [reproduction steps](docs/webstorm/README.md#run-the-booth-rehearsal) accompany the results. The pilot ran on a stepped clock to make the inputs reproducible. The audience window ran on its own clock. Each drill used a fresh browser context with network access disabled. No physical displays or visitor records were involved.
 
-## 12. What remains untested
+## 12. Does a webcam read a phone?
+
+Whoever waits can fly on a phone and hold the code up to a camera. The [reader](src/ui/read-qr.ts) is our own, less than 500 lines, because the game carries no libraries. `node tools/camera.ts` holds up 400<!--=camera.count--> phones for each kind of hand in front of a [made-up camera](tools/camera-view.ts): tilted, turned, out of focus, noisy, with a lamp mirrored in the glass. An independent reader, [jsQR](https://github.com/cozmo/jsQR), sees the same pictures.
+
+| Hand | Read in a single picture | jsQR |
+| --- | --- | --- |
+| Steady, up to 6° from straight | 100.0%<!--=camera.steady--> | 100.0%<!--=camera.steadyOther--> |
+| Ordinary, up to 19° | 98.8%<!--=camera.ordinary--> | 97.0%<!--=camera.ordinaryOther--> |
+| Hasty, up to 32°, out of focus and at a distance | 83.0%<!--=camera.hasty--> | 63.5%<!--=camera.hastyOther--> |
+
+0<!--=camera.wrong--> codes were read wrongly. The game looks at about eight pictures a second, so a miss costs a tenth of a second. A look takes 14<!--=camera.ms--> ms and happens beside the game, in a worker.
+
+These pictures were computed. They leave open how a cheap webcam copes with a dark hall. The [rehearsal](evidence/rehearsal/README.md) checks the whole way with a browser that plays the phone: from the code on the big screen to the phone, and from the phone through Chrome's camera to the board, with the same score on both ends.
+
+## 13. What remains untested
 
 * **Visitor response.** There is no recorded human playtest. The [booth guide](docs/PLAYTEST.md) suggests how to check comprehension, replay interest and time between pilots.
 * **Venue conditions.** A physical touch screen, an actual second monitor and a loud hall remain untested.

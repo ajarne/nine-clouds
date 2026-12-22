@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import type { CDPSession, Page } from 'playwright-core';
+import { encode } from '../src/store/share.ts';
 import { GAME, launch } from './browser.ts';
 import { STEPPER } from './stepper.ts';
-import { checkLayouts } from './layout.ts';
+import { CAMERA, checkLayouts } from './layout.ts';
 
 const url = GAME;
-const b = await launch();
+const b = await launch(CAMERA);
 let passed = 0;
 const errors: string[] = [];
 const only = process.argv[2] ?? '';
@@ -300,6 +301,78 @@ await check('a damaged link is ignored', async () => {
   const { page } = await open({ query: '#f=AAAAdamagedAAAA' });
   assert.equal(await num(page, 'nine.store.flights.length'), 0);
   assert.match((await page.textContent('.say')) ?? '', /Stop the light/);
+  await page.context().close();
+});
+
+await check('a phone in the queue shows its best flight as a pass, also after a reload', async () => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 300)));
+  /* An invitation without a flight in it. */
+  await page.goto(`${url}?q=0&dpr=1&manual#b=${encode({ sky: 4, name: '', taps: [] })}`);
+  const ready = async (): Promise<void> => {
+    await page.waitForFunction('window.nine !== undefined', undefined, { timeout: 60000 });
+    await page.evaluate(STEPPER);
+  };
+  await ready();
+  assert.match((await page.textContent('.say')) ?? '', /the sky they fly at the booth/);
+  assert.equal(await page.evaluate('nine.sky.id'), 's4');
+  const fly = async (skip: number, name: string): Promise<number> => {
+    await page.evaluate(`(() => {
+      const taps = nine.par.taps.filter((_, i) => i !== ${skip});
+      nine.auto = (run) => { while (taps.length && taps[0].tick === run.tick + 1) { const {x, y} = taps.shift(); nine.place(x, y); } };
+      nine.start(true);
+      __until(() => nine.phase === 'play');
+      __until(() => nine.phase === 'result');
+      nine.save('${name}');
+      __step(1);
+    })()`);
+    return num(page, 'nine.saved.score');
+  };
+  const best = await fly(3, 'Ana');
+  const code = await page.getAttribute('.pass .qr path', 'd');
+  const worse = await fly(1, 'Ana');
+  assert.ok(worse < best, `${worse} should be less than ${best}`);
+  assert.equal(await page.getAttribute('.pass .qr path', 'd'), code, 'the pass stays with the better flight');
+  assert.match((await page.textContent('.take')) ?? '', /This is your best flight/);
+  /* It waits for the camera as long as it takes. */
+  await page.evaluate('for (let i = 0; i < 90; i++) __step(1, false)');
+  assert.equal(await page.evaluate('nine.phase'), 'ranks');
+  await page.reload();
+  await ready();
+  assert.equal(await page.evaluate('nine.phase'), 'ranks');
+  assert.equal(await page.getAttribute('.pass .qr path', 'd'), code);
+  await ctx.close();
+});
+
+await check('a camera that is blocked, missing or pulled out leaves the game alone and says so', async () => {
+  const { page } = await open({ w: 1280, h: 720 });
+  const status = (): Promise<string | null> => page.textContent('.queue');
+  const camera = async (on: boolean): Promise<void> => {
+    await page.evaluate('nine.crew(true)');
+    await page.click(`[data-do="camera:${on ? 'on' : ''}"]`);
+  };
+  for (const [name, says] of [['NotAllowedError', /blocked the camera/], ['NotFoundError', /No camera found/], ['NotReadableError', /another program/]] as const) {
+    await page.evaluate(`window.real ??= navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', '${name}'))`);
+    await camera(true);
+    await page.waitForFunction('nine.desk.status && !nine.desk.status.startsWith("Waiting")');
+    assert.match((await status()) ?? '', says);
+    assert.equal(await page.isVisible('.d-lens'), false);
+    await camera(false);
+  }
+  await page.evaluate('navigator.mediaDevices.getUserMedia = window.real');
+  await camera(true);
+  await page.waitForFunction('nine.desk.on');
+  await page.evaluate('nine.crew(false)');
+  await page.waitForSelector('.d-lens', { state: 'visible' });
+  /* Pulled out, and back again after a few seconds without anybody touching the computer. */
+  await page.evaluate('nine.desk.stream.getVideoTracks()[0].dispatchEvent(new Event("ended"))');
+  assert.equal(await page.evaluate('nine.desk.on'), false);
+  await page.waitForFunction('nine.desk.on', undefined, { timeout: 15000 });
+  /* The strip makes room for a flight. */
+  await page.mouse.click(640, 200);
+  await phase(page, 'play', 5000);
+  await page.waitForSelector('.d-lens', { state: 'hidden' });
   await page.context().close();
 });
 

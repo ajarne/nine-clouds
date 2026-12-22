@@ -14,6 +14,7 @@ The gliders keep moving while the pilot thinks. A cloud placed early may expire 
 | Clouds burn away near lamps | With this rule disabled, a bot covering lamps in sequence brought 3.6<!--=cold.lamps--> gliders home on average, beating a more deliberate bot at 3.3<!--=cold.casual-->. With heat enabled the lamp strategy brought 0.7<!--=heat.lamps--> home. Run `node tools/rules.ts` to compare. |
 | Points and a Cloud tier from 1 to 9 | Points separate close finishes. The tier gives a visible target for the next turn. |
 | One daily sky with a crew override | Visitors can scout the route while waiting. Crew can rotate the sky for a new round. |
+| Codes instead of a server | Whoever waits flies the same sky on a phone and shows the flight to a camera. The booth flies it again before it goes on the board, so it needs neither a network nor trust. |
 
 ## A race people can watch
 

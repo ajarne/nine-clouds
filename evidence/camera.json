@@ -1,0 +1,29 @@
+{
+ "side": 720,
+ "rows": [
+  {
+   "hand": "steady",
+   "pictures": 400,
+   "ours": 400,
+   "other": 400,
+   "wrong": 0,
+   "ms": 13
+  },
+  {
+   "hand": "ordinary",
+   "pictures": 400,
+   "ours": 395,
+   "other": 388,
+   "wrong": 0,
+   "ms": 13.3
+  },
+  {
+   "hand": "hasty",
+   "pictures": 400,
+   "ours": 332,
+   "other": 254,
+   "wrong": 0,
+   "ms": 14.4
+  }
+ ]
+}

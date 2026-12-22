@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium, type Browser, type BrowserContext } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
 
 /** The built game, opened from disk like at a booth. */
 export const GAME = pathToFileURL(resolve('dist/nine-clouds.html')).href;
@@ -39,6 +39,21 @@ export async function launch(extra: string[] = [], without: string[] = []): Prom
 
 export async function launchPersistent(dir: string, extra: string[] = []): Promise<BrowserContext> {
   return chromium.launchPersistentContext(dir, { ...where(), headless: true, args: [...ARGS, ...extra] });
+}
+
+/** The pixels of a screenshot, unpacked by the browser that took it. */
+export async function decodeImage(page: Page, file: Buffer): Promise<{ data: Uint8ClampedArray; width: number; height: number }> {
+  const r = (await page.evaluate(`(async () => {
+    const picture = await createImageBitmap(await (await fetch('data:image/png;base64,${file.toString('base64')}')).blob());
+    const c = new OffscreenCanvas(picture.width, picture.height);
+    const x = c.getContext('2d');
+    x.drawImage(picture, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let s = '';
+    for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode.apply(null, d.subarray(i, i + 32768));
+    return { data: btoa(s), width: c.width, height: c.height };
+  })()`)) as { data: string; width: number; height: number };
+  return { ...r, data: new Uint8ClampedArray(Buffer.from(r.data, 'base64')) };
 }
 
 /** Keeps a result where the documents read it: evidence/<name>.json */

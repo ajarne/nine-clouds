@@ -20,7 +20,13 @@ export type Message =
   | { t: 'clock'; flight: string; tick: number; rate: number }
   | { t: 'end'; flight: string; tick: number }
   | { t: 'board'; sky: string; me: string | null }
-  | { t: 'idle'; sky: string };
+  | { t: 'idle'; sky: string }
+  /** From the board, every other second: it is there, it has the camera, and this is how the camera does. */
+  | { t: 'here'; camera: string }
+  /** To the board: use the next camera. */
+  | { t: 'lens' }
+  /** From the board: a flight from the queue is on it now. */
+  | { t: 'landed' };
 
 const NAME = 'nine-clouds/live';
 

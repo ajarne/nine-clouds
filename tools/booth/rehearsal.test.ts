@@ -5,16 +5,22 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import type { Browser, Page } from 'playwright-core';
-import { GAME, launch } from '../browser.ts';
+import { decodeImage, GAME, launch } from '../browser.ts';
 import { BOTS } from '../../src/sim/bots.ts';
 import { skyById } from '../../src/sim/daily.ts';
 import { STEPPER } from '../stepper.ts';
+import { holdUp } from './hold-up.ts';
 
+const jsQR = createRequire(import.meta.url)('jsqr') as (data: Uint8ClampedArray, w: number, h: number) => { data: string } | null;
 const dir = 'pictures/rehearsal';
 const game = pathToFileURL('booth/nine-clouds.html');
+/** What the made-up webcam sees. Chrome opens the file again whenever a camera is switched on. */
+const lens = resolve(dir, 'camera.mjpeg');
 const lines: string[] = [];
 const captures: string[] = [];
 const suite = 'Nine Clouds booth rehearsal';
@@ -43,11 +49,12 @@ async function photo(p: Page, file: string, label: string): Promise<void> {
 /** Each drill gets a fresh profile. Real browser events drive the controls.
  * The pilot's clock is stepped and flight inputs are scripted. The popup uses
  * the actual clock and unmodified inter-window transport, including on reload. */
-function drill(name: string, action: (p: Page) => Promise<string>): void {
+function drill(name: string, action: (p: Page) => Promise<string>, camera = false): void {
   registered++;
-  it(name, { timeout: 60000 }, async () => {
+  it(name, { timeout: 150000 }, async () => {
     const start = performance.now();
-    const ctx = await browser.newContext({ offline: true, viewport: { width: 960, height: 540 } });
+    const own = camera ? await launch(['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${lens}`]) : null;
+    const ctx = await (own ?? browser).newContext({ offline: true, viewport: { width: 960, height: 540 } });
     ctx.setDefaultTimeout(15000);
     const faults: string[] = [];
     ctx.on('page', (screen) => screen.on('pageerror', (e) => faults.push(e.message)));
@@ -67,6 +74,7 @@ function drill(name: string, action: (p: Page) => Promise<string>): void {
       passed++;
     } finally {
       await ctx.close();
+      await own?.close();
       lines.push(`| ${name} | ${outcome} | ${Math.round(performance.now() - start)} ms |`);
     }
   });
@@ -238,6 +246,76 @@ describe(suite, { concurrency: false }, () => {
     return 'All nine clouds stopped a light. Re-aiming tap nine brought five home instead of four. The earned 6,195 stayed put.';
   });
 
+  drill('Take in a flight from the queue', async (p) => {
+    const switchCamera = async (to: 'on' | ''): Promise<void> => {
+      await p.keyboard.press('o');
+      await settle(p);
+      await p.click(`[data-do="camera:${to}"]`);
+      await p.keyboard.press('Escape');
+      await settle(p);
+    };
+    await holdUp(p.context(), null, lens);
+    const board = await audience(p);
+    await board.setViewportSize({ width: 1280, height: 720 });
+    await p.evaluate('nine.advance(0)');
+    await switchCamera('on');
+    await board.waitForFunction('nine.desk.on && document.querySelector(".d-code .qr")');
+
+    // Somebody in the queue scans the big screen. An independent reader stands in for the phone's camera.
+    await board.waitForTimeout(500);
+    const screen = await decodeImage(board, await board.screenshot());
+    const link = jsQR(screen.data, screen.width, screen.height)?.data ?? '';
+    assert.match(link, /^https:\/\/ajarne\.github\.io\/nine-clouds\/#b=/);
+
+    // The same file is the page that the link leads to. The phone is another browser and knows nothing of the booth.
+    const pocket = await browser.newContext({ offline: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const phone = await pocket.newPage();
+    await phone.goto(`${game.href}?manual&dpr=1&q=1${new URL(link).hash}`);
+    await phone.waitForFunction('window.nine');
+    await phone.evaluate(STEPPER);
+    await settle(phone);
+    assert.match((await phone.textContent('.say'))!, /Mika reached Cloud 5 in this sky/);
+    await phone.mouse.click(195, 500);
+    await phone.evaluate(`(() => {
+      const taps = nine.par.taps.filter((_, i) => i !== 3);
+      nine.auto = r => {
+        while (taps.length && taps[0].tick === r.tick + 1) {
+          const {x, y} = taps.shift();
+          nine.place(x, y);
+        }
+      };
+    })()`);
+    assert.ok(await phone.evaluate('__until(() => nine.phase === "result")'));
+    await phone.evaluate('__step(2); __step(0.6)');
+    await phone.click('.tag');
+    await settle(phone);
+    await phone.keyboard.type('Ana');
+    await phone.keyboard.press('Enter');
+    await phone.evaluate('__step(1); __step(0.6)');
+    assert.ok(await phone.isVisible('.pass .qr'));
+    const score = (await phone.evaluate('nine.saved.score')) as number;
+    const hash = await phone.evaluate('nine.run.hash()');
+    const picture = await phone.screenshot({ type: 'jpeg', quality: 92 });
+    await pocket.close();
+
+    // Ana holds the phone up. Nothing else connects the two.
+    await holdUp(p.context(), picture, lens);
+    await switchCamera('');
+    await board.waitForFunction('!nine.desk.on');
+    await switchCamera('on');
+    await board.waitForFunction('nine.store.flights.some(f => f.phone)', undefined, { timeout: 20000 });
+    await board.waitForFunction('document.querySelector(".b-what").textContent === "From the queue" && nine.n > 420', undefined, { timeout: 40000 });
+    assert.equal(await board.textContent('.b-who'), `Ana, Cloud ${Math.floor(score / 1000)}`);
+    assert.equal(await board.textContent('.d-slip b'), 'Ana is 1st today');
+    await photo(board, 'queue', 'A flight from the queue on the audience window, next to the phone that brought it');
+    // The big screen shows the whole flight. Here it may hurry.
+    await board.evaluate('while (!nine.run.ended) nine.advance(0.1)');
+    assert.equal(await board.evaluate('nine.state.hash'), hash);
+    await settle(p);
+    assert.deepEqual(await p.evaluate('nine.store.flights.map(f => [f.name, f.score, !!f.phone])'), [['Ana', score, true], ['Mika', 5776, false]]);
+    return `A phone scanned the board, flew the same sky and showed its code to the camera. The booth flew it again: ${score.toLocaleString('en-US')}, the same as on the phone, and it is on the board once.`;
+  }, true);
+
   drill('Export scores after a reload', async (p) => {
     await fly(p);
     await land(p);
@@ -272,7 +350,8 @@ describe(suite, { concurrency: false }, () => {
       '- [ ] Disconnect Wi-Fi and open the portable file. Tap with a real finger, listen for sound and block the first beam.',
       '- [ ] Press O, open the board, drag it to the audience display and press F. Check visibility from the queue.',
       '- [ ] Save a practice flight and challenge the next pilot. Check that both displays agree at the finish.',
-      '- [ ] Confirm the prize threshold and choose a fresh sky before the first visitor.', '',
+      '- [ ] Confirm the prize threshold and choose a fresh sky before the first visitor.',
+      '- [ ] With a camera for the queue: scan the code on the board with a phone from where people wait, fly, and hold the phone up. Check the light.', '',
       ...captures.flatMap((c) => [c, ''])];
     writeFileSync(`${dir}/README.md`, doc.join('\n'));
   });

@@ -46,7 +46,7 @@ export WEBSTORM_HOME="/Applications/WebStorm.app/Contents"
 npm run rehearsal:webstorm
 ```
 
-The launcher streams the reporter’s TeamCity-format events to the terminal. It checks the test counts and completion event after a successful run. A failing test exits with an error. On success, the transcript in `pictures/rehearsal/webstorm.txt` replaces the project path with `$PROJECT_DIR$`. This integration uses the reporter layout in WebStorm 2026.3.2. If a different version moves the files, the standalone command still runs the six drills.
+The launcher streams the reporter’s TeamCity-format events to the terminal. It checks the test counts and completion event after a successful run. A failing test exits with an error. On success, the transcript in `pictures/rehearsal/webstorm.txt` replaces the project path with `$PROJECT_DIR$`. This integration uses the reporter layout in WebStorm 2026.3.2. If a different version moves the files, the standalone command still runs the drills.
 
 To repeat just the audience reconnect check after a build, run this from the project root.
 
@@ -58,4 +58,6 @@ A filtered run leaves an incomplete checklist. Run the full suite again before o
 
 ### Recorded run
 
-WebStorm 2026.3.2’s bundled Node.js reporter ran from the command line on Apple silicon. The [event transcript](../../evidence/rehearsal/webstorm.txt) contains the suite, six tests and their source locations. The [matching report](../../evidence/rehearsal/README.md) includes screenshots taken during those tests. The browser was headless Chrome with `NINE_HARDWARE=1` and `CHROME_PATH` set to the installed executable. The reporter ran locally. No IDE window, TeamCity server or physical booth was used for this run.
+WebStorm 2026.3.2’s bundled Node.js reporter ran from the command line on Apple silicon. The [event transcript](../../evidence/rehearsal/webstorm.txt) contains the suite, six tests and their source locations. The browser was headless Chrome with `NINE_HARDWARE=1` and `CHROME_PATH` set to the installed executable. The reporter ran locally. No IDE window, TeamCity server or physical booth was used for this run.
+
+It is from 20 December 2026. The seventh drill, a flight from a phone, came two days later. The [current report](../../evidence/rehearsal/README.md) has all seven, from the standalone command and with the fingerprint of the file in `booth/`.

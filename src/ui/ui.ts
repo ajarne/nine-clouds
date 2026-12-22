@@ -1,7 +1,9 @@
-import { CLOUDS, SQUAD } from '../sim/rules.ts';
+import { CLOUDS, cloudReached, SQUAD } from '../sim/rules.ts';
+import type { Arrival } from '../store/arrivals.ts';
 import type { Flight, Settings } from '../store/store.ts';
 import { isClean, NAME_MAX, tidy } from '../store/names.ts';
 import { cloudIcon, gliderIcon, ICON_BACK, ICON_DICE } from './icons.ts';
+import type { Slip } from './desk.ts';
 import { Race } from './race.ts';
 import { qrSvg } from './qr.ts';
 
@@ -31,6 +33,17 @@ export interface RankRow {
   par?: boolean;
   /** Marked by the booth crew as the one to beat. */
   pin?: boolean;
+  /** Flown on a phone in the queue. */
+  phone?: boolean;
+}
+
+/** The code beside the ranking. Which one depends on where the game runs. */
+export interface Take {
+  /** Booth: scan it and take the flight home. Phone: a friend scans it. Pass: hold it up to the camera at the booth. */
+  kind: 'booth' | 'phone' | 'pass';
+  code: string;
+  /** For a pass: a better flight than the last one, that is shown instead. */
+  best?: string;
 }
 
 export interface Handlers {
@@ -38,6 +51,7 @@ export interface Handlers {
   again(): void;
   done(): void;
   challenge(): void;
+  send(): void;
   watch(): void;
   switchClip(after: boolean): void;
   closeClip(): void;
@@ -142,6 +156,7 @@ export class Ui {
         <div class="acts">
           <button class="paper cyan again" type="button">Fly again</button>
           <button class="paper challenge" type="button">Challenge a friend</button>
+          <button class="paper send" type="button">Send to a friend</button>
           <button class="quiet done" type="button">Next pilot</button>
         </div>
         <p class="call">Tap anywhere to fly</p>
@@ -176,6 +191,7 @@ export class Ui {
     el(root, '.tag').addEventListener('click', () => this.openKeys());
     el(root, '.again').addEventListener('click', () => this.h.again());
     el(root, '.challenge').addEventListener('click', () => this.h.challenge());
+    el(root, '.send').addEventListener('click', () => this.h.send());
     el(root, '.watch').addEventListener('click', () => this.h.watch());
     el(root, '.before').addEventListener('click', () => this.h.switchClip(false));
     el(root, '.after').addEventListener('click', () => this.h.switchClip(true));
@@ -461,10 +477,15 @@ export class Ui {
 
   /* Rankings */
 
-  /** `link` leads to this flight; it is shown as a code to scan. */
-  ranks(title: string, rows: RankRow[], acts: boolean, link = ''): void {
+  ranks(title: string, rows: RankRow[], acts: boolean, take: Take | null = null): void {
     const r = el(this.root, '.ranks');
-    el(r, '.take').innerHTML = link ? takeCard(link, 'Take it home', 'The same sky on your phone, with your score to beat. Send it to a friend.') : '';
+    el(r, '.take').innerHTML = take ? takeCard(take.code, ...TAKE[take.kind]) : '';
+    if (take?.best) el(r, '.take p').lastChild!.textContent = `This is your best flight, ${take.best} points. Hold it up to the camera at the booth, and you are on the board.`;
+    r.classList.toggle('pass', take?.kind === 'pass');
+    el(r, '.challenge').hidden = take?.kind === 'pass';
+    el(r, '.done').hidden = !!take && take.kind !== 'booth';
+    el(r, '.send').hidden = !take || take.kind === 'booth';
+    this.sent('Send to a friend');
     el(r, 'h1').textContent = title;
     const list = el(r, '.list');
     list.textContent = '';
@@ -486,9 +507,13 @@ export class Ui {
     this.show('ranks');
   }
 
+  sent(label: string): void {
+    el(this.root, '.send').textContent = label;
+  }
+
   /* Booth crew */
 
-  crew(open: boolean, s: Settings, info: { sky: string; flights: number; home: number; last: string; pinned: string; address: string; board: Array<{ id: string; name: string }> }): void {
+  crew(open: boolean, s: Settings, info: { sky: string; flights: number; home: number; last: string; pinned: string; address: string; camera: string; board: Array<{ id: string; name: string }> }): void {
     this.crewOpen = open;
     const c = el(this.root, '.crew');
     c.inert = !open;
@@ -507,12 +532,11 @@ export class Ui {
       <div class="line"><div>Last flight: <span class="lastname"></span><small class="pinname"></small></div>
         <div class="set">${btn('pin', 'Make it the one to beat')}</div></div>
       <div class="line all"><div>Take a name off the board: tap it twice</div><div class="set names"></div></div>
-      <div class="line"><div>Code to take a flight home<small class="address"></small></div></div>
+      <div class="line"><div>Phones from the queue<small class="queue"></small></div>
+        <div class="set">${btn('camera:', 'Off', !s.camera)}${btn('camera:on', 'Camera', !!s.camera)}${s.camera ? btn('lens', 'Other camera') : ''}</div></div>
       <div class="line"><div>${num(info.flights)} ${info.flights === 1 ? 'flight' : 'flights'}, ${num(info.home)} ${info.home === 1 ? 'glider' : 'gliders'} home<small>Stored on this computer only.</small></div>
         <div class="set">${btn('csv', 'Save as CSV')}${btn('wipe', 'Clear board', false, 'danger')}</div></div>`;
-    el(c, '.address').textContent = info.address
-      ? `Leads to ${info.address}`
-      : 'Off. To switch it on, start the game once with ?home=https://... and the public address of the game.';
+    el(c, '.queue').textContent = s.camera ? info.camera || 'The camera is on the board.' : `Whoever waits scans a code, flies the same sky and shows the flight to a camera. Codes lead to ${info.address.replace(/^https?:\/\//, '')}`;
     /* Names come from visitors, so they are only ever put in as text. */
     const names = el(c, '.names');
     for (const f of info.board) {
@@ -536,6 +560,22 @@ export class Ui {
   }
 }
 
+const TAKE: Record<Take['kind'], [string, string]> = {
+  booth: ['Take it home', 'The same sky on your phone, with your score to beat. Send it to a friend.'],
+  phone: ['Pass it on', 'A friend scans this and flies the same sky, with your score to beat.'],
+  pass: ['Show it at the booth', 'Hold this up to the camera. The booth flies it again, and you are on the board.'],
+};
+
+/** What the big screen answers to a phone in front of the camera. */
+export function slipFor(a: Arrival | null, next = ''): Slip {
+  if (!a) return { title: 'That is not a flight', text: 'Scan the code on the left first.', done: false };
+  if (a.kind === 'elsewhere') return { title: 'That was another sky', text: 'Scan the code on the left. This one counts here.', done: false };
+  if (a.kind === 'blank') return { title: 'Nothing flown yet', text: 'Scan the code on the left with your phone.', done: false };
+  const { name, score, home } = a.flight;
+  if (a.kind === 'known') return { title: 'Already on the board', text: `${name} is ${ordinal(a.place)} today.`, done: true };
+  return { title: `${name} is ${ordinal(a.place)} today`, text: `Cloud ${cloudReached(score)}, ${home} of ${SQUAD} gliders home. ${next}`.trim(), done: true };
+}
+
 /** A slip of paper with a code to scan. The words are ours, never a pilot's. */
 export function takeCard(link: string, title: string, text: string): string {
   return `${qrSvg(link)}<p><b>${title}</b>${text}</p>`;
@@ -546,6 +586,7 @@ export function rankItem(row: RankRow): HTMLLIElement {
   if (row.me) li.className = 'me';
   if (row.par) li.className = 'par';
   if (row.pin) li.classList.add('pin');
+  if (row.phone) li.classList.add('phone');
   const n = document.createElement('span');
   n.className = 'n';
   n.textContent = row.par ? '' : String(row.place);
@@ -570,8 +611,8 @@ export function ordinal(n: number): string {
 }
 
 export function rowsFor(top: Flight[], me: Flight | null, place: number, par: number, pin: string, cloudOf: (score: number) => number): RankRow[] {
-  const rows: RankRow[] = top.map((f, i) => ({ place: i + 1, name: f.name, cloud: cloudOf(f.score), score: f.score, me: f.id === me?.id, pin: f.id === pin }));
-  if (me && !rows.some((r) => r.me)) rows.push({ place, name: me.name, cloud: cloudOf(me.score), score: me.score, me: true });
+  const rows: RankRow[] = top.map((f, i) => ({ place: i + 1, name: f.name, cloud: cloudOf(f.score), score: f.score, me: f.id === me?.id, pin: f.id === pin, phone: !!f.phone }));
+  if (me && !rows.some((r) => r.me)) rows.push({ place, name: me.name, cloud: cloudOf(me.score), score: me.score, me: true, phone: !!me.phone });
   const at = rows.findIndex((r) => r.score < par);
   rows.splice(at < 0 ? rows.length : at, 0, { place: 0, name: 'Autopilot', cloud: cloudOf(par), score: par, me: false, par: true });
   return rows;

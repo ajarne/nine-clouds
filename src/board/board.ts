@@ -11,13 +11,20 @@ import { Pace } from '../render/pace.ts';
 import { Renderer } from '../render/renderer.ts';
 import { smooth, Stage } from '../render/stage.ts';
 import { View } from '../render/view.ts';
+import { arrive } from '../store/arrivals.ts';
 import { Bus, type Message } from '../store/bus.ts';
 import { homeAddress, linkTo } from '../store/share.ts';
 import { Store, type Flight } from '../store/store.ts';
+import { Desk } from '../ui/desk.ts';
 import { cloudIcon, gliderIcon } from '../ui/icons.ts';
-import { takeCard } from '../ui/ui.ts';
+import { slipFor, takeCard } from '../ui/ui.ts';
 
 const ROWS = 9;
+/** With the queue's own strip below them, on a wide and on an upright screen. */
+const ROWS_DESK = 7;
+const ROWS_DESK_TALL = 6;
+/** Tells the player's window every so many seconds that this one is there. */
+const HERE = 1.5;
 /** The live picture runs this far behind the pilot, so that every tap is known before its tick. */
 const BEHIND = 0.28;
 /** How long the last pilot can scan their flight here, while the next one is already flying. */
@@ -29,6 +36,8 @@ interface Row {
   score: number;
   kind: 'flight' | 'live' | 'par';
   fresh: boolean;
+  /** Flown on a phone in the queue. */
+  phone?: boolean;
 }
 
 /**
@@ -64,6 +73,10 @@ export class BoardScreen {
   private lost = false;
   private readonly rows = new Map<string, HTMLElement>();
   private shown = '';
+  private readonly desk: Desk;
+  /** Flights from the queue that the big screen has not shown yet. */
+  private guests: Flight[] = [];
+  private here = 0;
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement, quality: number | null) {
     this.root = root;
@@ -83,8 +96,10 @@ export class BoardScreen {
         <p class="b-sky"></p>
         <ol class="b-list"></ol>
         <p class="b-sum"></p>
-      </aside>`;
+      </aside>
+      <section></section>`;
     this.race = new Race(root.querySelector('.race')!);
+    this.desk = new Desk(root.querySelector('section')!, (code) => this.arrived(code));
     document.body.classList.add('board');
     document.title = 'Nine Clouds: board';
     this.renderer = new Renderer(canvas);
@@ -96,7 +111,16 @@ export class BoardScreen {
     this.setSky(this.currentId());
     this.run = new Run(this.sky.field);
     this.replayBest();
-    this.store.onChange(() => this.list());
+    this.store.onChange(() => {
+      this.invite();
+      this.list();
+      this.desk.use(this.store.settings.camera);
+    });
+    this.desk.onStatus = () => {
+      this.here = 0;
+      this.list();
+    };
+    this.desk.use(this.store.settings.camera);
     this.bus.listen((m) => this.hear(m));
     this.bus.send({ t: 'hello' });
     addEventListener('keydown', (e) => {
@@ -134,6 +158,13 @@ export class BoardScreen {
     const plan = planSky(this.sky.field);
     this.par = { taps: plan.taps, score: plan.run.score().total };
     this.text('.b-sky', skyName(i));
+    this.invite();
+  }
+
+  /** The code for the queue: this sky, with the flight to beat in it. */
+  private invite(): void {
+    const best = this.store.pinned(this.sky.id) ?? this.store.top(this.sky.id, 1)[0];
+    this.desk.invite(linkTo(homeAddress(this.store.settings.home), { sky: this.index, name: best?.name ?? '', taps: best?.taps ?? [] }, true));
   }
 
   private text(sel: string, s: string): void {
@@ -184,6 +215,13 @@ export class BoardScreen {
         if (this.mode === 'live' || changed) this.replayBest();
         break;
       }
+      case 'lens':
+        void this.desk.other().then((camera) => {
+          this.store.reload();
+          if (camera) this.store.saveSettings({ camera });
+          this.desk.use(this.store.settings.camera);
+        });
+        break;
       default:
     }
   }
@@ -200,22 +238,36 @@ export class BoardScreen {
     this.codeUntil = this.time + CODE_SECONDS;
   }
 
-  /** Between pilots: the flight to beat and the best of the day take turns. */
+  /** Somebody from the queue has held up a phone. */
+  private arrived(code: string): ReturnType<typeof slipFor> {
+    const a = arrive(code, this.sky, this.store);
+    if (a?.kind === 'new') {
+      this.me = a.flight.id;
+      this.guests.push(a.flight);
+      this.bus.send({ t: 'landed' });
+      if (this.mode === 'replay') this.replayBest();
+      this.list();
+    }
+    return slipFor(a, this.mode === 'replay' ? 'Watch it up there.' : 'Your flight is up next.');
+  }
+
+  /** Between pilots: whoever has just handed in a flight sees it here. Then the flight to beat and the best of the day take turns. */
   private replayBest(): void {
     this.mode = 'replay';
     this.ghost = null;
     this.race.reset('');
     this.flight = '';
+    const guest = this.guests.shift();
     const top = this.store.top(this.sky.id, 1)[0];
     const pin = this.store.pinned(this.sky.id);
-    const showPin = !!pin && (!top || pin.id === top.id || this.turn++ % 2 === 0);
-    const best = showPin ? pin : top;
+    const showPin = !guest && !!pin && (!top || pin.id === top.id || this.turn++ % 2 === 0);
+    const best = guest ?? (showPin ? pin : top);
     this.run = new Run(this.sky.field);
     this.stage.liningAt.clear();
     this.queue = (best ? best.taps : this.par.taps).slice();
     this.n = this.run.tick;
     this.after = 0;
-    this.text('.b-what', showPin ? 'The one to beat' : best ? 'Best flight today' : 'Autopilot');
+    this.text('.b-what', guest ? 'From the queue' : showPin ? 'The one to beat' : best ? 'Best flight today' : 'Autopilot');
     this.text('.b-who', best ? `${best.name}, Cloud ${cloudReached(best.score)}` : 'Nobody has flown this sky yet');
     this.list();
   }
@@ -231,6 +283,11 @@ export class BoardScreen {
 
   advance(dt: number): void {
     this.time += dt;
+    this.desk.tick(dt);
+    if ((this.here -= dt) <= 0) {
+      this.here = HERE;
+      this.bus.send({ t: 'here', camera: this.desk.status });
+    }
     if (this.codeUntil && this.time > this.codeUntil) {
       this.codeUntil = 0;
       this.root.querySelector('.b-take')!.classList.add('off');
@@ -274,8 +331,9 @@ export class BoardScreen {
 
   /** The table. The flight in the air has a row too, and it climbs while the score does. */
   private list(): void {
-    const top = this.store.top(this.sky.id, ROWS);
-    const rows: Row[] = top.map((f: Flight) => ({ key: f.id, name: f.name, score: f.score, kind: 'flight', fresh: f.id === this.me }));
+    const room = !this.desk.on ? ROWS : innerHeight > innerWidth ? ROWS_DESK_TALL : ROWS_DESK;
+    const top = this.store.top(this.sky.id, room);
+    const rows: Row[] = top.map((f: Flight) => ({ key: f.id, name: f.name, score: f.score, kind: 'flight', fresh: f.id === this.me, phone: !!f.phone }));
     if (this.mode === 'live' && this.flight) {
       const score = this.run.score().total;
       if (score > 0) rows.push({ key: 'live', name: 'Flying now', score, kind: 'live', fresh: false });
@@ -284,10 +342,12 @@ export class BoardScreen {
     /* Equal scores: whoever was first stays ahead, and the live flight has to beat them. */
     const rank = (r: Row): number => (r.kind === 'flight' ? 0 : r.kind === 'live' ? 1 : 2);
     rows.sort((a, b) => b.score - a.score || rank(a) - rank(b));
-    let cut = rows.slice(0, ROWS);
+    let cut = rows.slice(0, room);
+    /* The flight in the air, or the one that has just been handed in, is always on the list. */
     const live = rows.findIndex((r) => r.kind === 'live');
-    if (live >= ROWS) cut = [...rows.slice(0, ROWS - 1), rows[live]!];
-    const sign = JSON.stringify(cut) + this.store.flights.length + this.store.settings.pin;
+    const shown = live >= room ? rows[live]! : live < 0 ? this.newcomer(top) : null;
+    if (shown) cut = [...rows.slice(0, room - 1), shown];
+    const sign = JSON.stringify(cut) + this.store.flights.length + this.store.settings.pin + room;
     if (sign === this.shown) return;
     this.shown = sign;
     const list = this.root.querySelector('.b-list')!;
@@ -302,9 +362,9 @@ export class BoardScreen {
         this.rows.set(r.key, li);
         list.append(li);
       }
-      li.className = `${r.kind} ${r.fresh ? 'fresh' : ''} ${r.key === this.store.settings.pin ? 'pin' : ''}`;
+      li.className = `${r.kind} ${r.fresh ? 'fresh' : ''} ${r.phone ? 'phone' : ''} ${r.key === this.store.settings.pin ? 'pin' : ''}`;
       li.style.setProperty('--i', String(i));
-      if (r.kind !== 'par') place = r.kind === 'live' ? this.store.placeOf(this.sky.id, r.score) : place + 1;
+      if (r.kind !== 'par') place = r.kind === 'live' ? this.store.placeOf(this.sky.id, r.score) : r.kind === 'flight' && !top.some((f) => f.id === r.key) ? this.store.placeOf(this.sky.id, r.score + 1) : place + 1;
       const [a, b, c, d] = li.children;
       a!.textContent = r.kind === 'par' ? '' : String(place);
       b!.textContent = r.name;
@@ -322,9 +382,15 @@ export class BoardScreen {
     this.text('.b-sum', flights ? `${flights} ${flights === 1 ? 'flight' : 'flights'} today, ${home} ${home === 1 ? 'glider' : 'gliders'} home` : 'Be the first to fly it');
   }
 
+  /** The row of a flight that has just come in from the queue, if it is too far down for the table. */
+  private newcomer(top: Flight[]): Row | null {
+    const f = this.me && !top.some((q) => q.id === this.me) ? this.store.flights.find((q) => q.id === this.me && q.sky === this.sky.id && q.phone) : null;
+    return f ? { key: f.id, name: f.name, score: f.score, kind: 'flight', fresh: true, phone: true } : null;
+  }
+
   draw(): void {
     const tall = innerHeight > innerWidth;
-    this.view.safe = tall ? { x: 0, y: 0.05, w: 1, h: 0.4 } : { x: 0, y: 0.05, w: 0.66, h: 0.9 };
+    this.view.safe = tall ? { x: 0, y: 0.05, w: 1, h: this.desk.on ? 0.32 : 0.4 } : { x: 0, y: 0.05, w: 0.66, h: 0.9 - this.desk.share };
     const run = this.run;
     const t = this.time;
     let cam = this.stage.cameraAt(Math.max(this.n, 141));

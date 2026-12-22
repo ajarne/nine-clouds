@@ -16,11 +16,13 @@ import { Renderer } from './render/renderer.ts';
 import { smooth, Stage } from './render/stage.ts';
 import { View } from './render/view.ts';
 import type { Scene, Sound } from './audio/sound.ts';
+import { arrive } from './store/arrivals.ts';
 import { Bus, type Rival } from './store/bus.ts';
 import { callsign, isClean } from './store/names.ts';
-import { homeAddress, linkTo, readLink } from './store/share.ts';
+import { fromBooth, homeAddress, linkTo, passFor, readLink } from './store/share.ts';
 import { Store, type Flight } from './store/store.ts';
-import { ordinal, rowsFor, Ui } from './ui/ui.ts';
+import { Desk } from './ui/desk.ts';
+import { ordinal, rowsFor, slipFor, Ui, type Take } from './ui/ui.ts';
 
 type Phase = 'title' | 'demo' | 'showranks' | 'play' | 'outro' | 'result' | 'ranks';
 
@@ -32,6 +34,10 @@ const IDLE_EMPTY = 10;
 const IDLE_RANKS = 14;
 /** Longer when there is a code to scan. */
 const IDLE_CODE = 26;
+/** The board says every other second that it is there. After this long it is not. */
+const BOARD_GONE = 5;
+/** A visitor's own phone, not a touch screen at the booth. */
+const PHONE = '(pointer: coarse) and (max-width: 560px), (pointer: coarse) and (max-height: 520px)';
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'] as const;
 
 interface ScreenBox {
@@ -63,6 +69,8 @@ export class App {
   readonly bus = new Bus();
   readonly ui: Ui;
   readonly sound: Sound;
+  /** The queue's strip. It is on the board if there is one, otherwise in this window between two flights. */
+  readonly desk: Desk;
   renderer: Renderer;
   stage: Stage;
   pace: Pace;
@@ -107,6 +115,11 @@ export class App {
   private saved: Flight | null = null;
   /** A flight that came in through a code or a link: its sky is flown until the crew picks another. */
   private visit: Flight | null = null;
+  /** The sky of a code without a flight in it. */
+  private invited = '';
+  /** This is a phone in the queue: its flights go back to the booth. */
+  private guest = false;
+  private board = { at: -99, camera: '' };
   /** A handoff is one flight on this particular sky. It never replaces a guest pinned by the crew. */
   private handoff: Flight | null = null;
   private race: { rival: Rival; ghost: Playback } | null = null;
@@ -134,6 +147,7 @@ export class App {
         this.lastName = '';
         this.through(() => this.enterTitle(rival));
       },
+      send: () => void this.send(),
       watch: () => this.watch(),
       switchClip: (after) => this.switchClip(after),
       closeClip: () => this.closeClip(),
@@ -145,6 +159,10 @@ export class App {
       },
       crew: (a) => this.crewAction(a),
     });
+    this.desk = new Desk(root.appendChild(document.createElement('section')), (code) => this.arrived(code));
+    this.desk.onStatus = () => {
+      if (this.ui.crewOpen) this.crew(true);
+    };
     this.renderer = this.makeRenderer();
     onExit(() => this.renderer);
     this.stage = new Stage(this.renderer, this.view);
@@ -157,10 +175,35 @@ export class App {
     this.pickSky();
     this.listen();
     this.enterTitle();
+    this.recall();
     this.store.onChange(() => this.refreshTitle());
     this.bus.listen((m) => {
       if (m.t === 'hello') this.announce();
+      else if (m.t === 'here') {
+        const news = m.camera !== this.board.camera;
+        this.board = { at: this.time, camera: m.camera };
+        if (news && this.ui.crewOpen) this.crew(true);
+      } else if (m.t === 'landed') {
+        this.store.reload();
+        const f = this.latest();
+        if (f && this.phase !== 'play') this.sound.verdict(cloudReached(f.score));
+      }
     });
+  }
+
+  private get boardOpen(): boolean {
+    return this.time - this.board.at < BOARD_GONE;
+  }
+
+  /** Somebody has held up a phone to the camera of this window. */
+  private arrived(code: string): ReturnType<typeof slipFor> {
+    const a = arrive(code, this.sky, this.store);
+    if (a?.kind === 'new') {
+      this.sound.verdict(cloudReached(a.flight.score));
+      this.bus.send({ t: 'board', sky: this.sky.id, me: a.flight.id });
+      this.through(() => this.enterShowRanks(a.flight, a.place));
+    }
+    return slipFor(a);
   }
 
   private makeRenderer(): Renderer {
@@ -175,6 +218,10 @@ export class App {
     const s = readLink(location.hash);
     if (!s) return;
     const sky = idOf(s.sky);
+    this.guest = fromBooth(location.hash);
+    this.visit = null;
+    this.invited = s.taps.length ? '' : sky;
+    if (this.invited) return;
     const run = replay(skyById(sky).field, s.taps);
     const r = run.score();
     const id = `link-${location.hash.slice(3)}`;
@@ -187,7 +234,7 @@ export class App {
   /* Sky */
 
   private pickSky(sky?: string): void {
-    const own = sky ?? this.visit?.sky ?? this.store.settings.sky;
+    const own = sky ?? this.visit?.sky ?? (this.invited || this.store.settings.sky);
     const i = own ? Number(own.slice(1)) % SKIES.length : skyIndexOfDay();
     if (this.sky && this.sky.id === idOf(i)) return;
     this.skyIndex = i;
@@ -212,6 +259,8 @@ export class App {
     this.phase = p;
     const scene: Record<Phase, Scene> = { title: 'title', demo: 'title', showranks: 'title', play: 'sky1', outro: 'home', result: 'home', ranks: 'home' };
     this.sound.play(scene[p]);
+    this.desk.looking = p === 'title' || p === 'demo' || p === 'showranks';
+    document.body.classList.toggle('between', this.desk.looking);
     if (p !== 'play') this.sound.danger(0);
     this.phaseT = 0;
     this.idleFor = 0;
@@ -221,6 +270,7 @@ export class App {
   private refreshTitle(): void {
     const pin = this.handoff ?? this.store.pinned(this.sky.id);
     const best = pin ?? this.store.top(this.sky.id, 1)[0];
+    this.desk.invite(linkTo(homeAddress(this.store.settings.home), { sky: this.skyIndex, name: best?.name ?? '', taps: best?.taps ?? [] }, true));
     this.ui.today(
       best
         ? `${pin ? 'The one to beat' : "Best through today's sky"}<br /><strong>Cloud ${cloudReached(best.score)}</strong> by <strong></strong>`
@@ -245,7 +295,7 @@ export class App {
     this.camX = this.stage.titleX;
     this.pickSky(handoff?.sky);
     this.refreshTitle();
-    this.ui.say(handoff ? `Beat ${handoff.name} · ${handoff.score.toLocaleString('en-US')} points` : this.visit ? `${this.visit.name} reached Cloud ${cloudReached(this.visit.score)} in this sky. Your turn.` : 'Stop the light. Bring your squad home.');
+    this.ui.say(handoff ? `Beat ${handoff.name} · ${handoff.score.toLocaleString('en-US')} points` : this.visit ? `${this.visit.name} reached Cloud ${cloudReached(this.visit.score)} in this sky. Your turn.` : this.guest ? 'This is the sky they fly at the booth. Your turn.' : 'Stop the light. Bring your squad home.');
     this.ui.show('title');
     document.querySelector('.title')!.classList.remove('demo');
     this.bus.send({ t: 'idle', sky: this.sky.id });
@@ -301,12 +351,17 @@ export class App {
     for (const e of run.events) if (e.type === 'stop' && e.count === 2) this.stage.liningAt.set(e.cloud, e.tick);
   }
 
-  private enterShowRanks(): void {
+  /** The board of the day, or the place of a flight that has just come in from the queue. */
+  private enterShowRanks(me: Flight | null = null, place = 0): void {
     this.enter('showranks');
     this.camX = this.stage.homeX;
     this.demo = null;
-    const top = this.store.top(this.sky.id, 8);
-    this.ui.ranks('Today', rowsFor(top, null, 0, this.par.score, this.store.settings.pin, cloudReached), false);
+    /* Whoever has come home rests in the cloud next to the list. */
+    this.run = me ? replay(this.sky.field, me.taps) : null;
+    this.n = this.run?.tick ?? 0;
+    /* The queue's strip takes the space of two rows, and a newcomer far down needs one more. */
+    const top = this.store.top(this.sky.id, (this.desk.on ? 6 : 8) - (me && place > 6 ? 2 : 0));
+    this.ui.ranks(me ? `${ordinal(place)} today` : 'Today', rowsFor(top, me, place, this.par.score, this.store.settings.pin, cloudReached), false);
   }
 
   /** One tap is enough: the squad leaves the title picture and is under way. */
@@ -472,11 +527,56 @@ export class App {
     void this.store.add(flight);
     this.bus.send({ t: 'board', sky: this.sky.id, me: flight.id });
     this.enter('ranks');
-    const top = this.store.top(this.sky.id, place <= 8 ? 8 : 6);
+    /* On a phone in the queue the code needs the space. */
+    const top = this.store.top(this.sky.id, this.guest ? 3 : place <= 8 ? 8 : 6);
+    const take = this.takeFor(flight);
+    this.hasCode = !!take;
+    this.ui.ranks(take?.kind === 'pass' ? `Cloud ${cloudReached(s.total)}` : `${ordinal(place)} today`, rowsFor(top, flight, place, this.par.score, this.store.settings.pin, cloudReached), true, take);
+  }
+
+  /** The best flight that was flown on this phone, not the one that came with the code. */
+  private own(): Flight | undefined {
+    return this.store.flights.find((q) => q.sky === this.sky.id && !q.id.startsWith('link-'));
+  }
+
+  /** Phones forget pages while their owner waits in a queue. Whoever comes back with a flight finds its code again. */
+  private recall(): void {
+    const f = this.guest ? this.own() : undefined;
+    if (!f) return;
+    this.saved = f;
+    this.lastName = f.name;
+    this.run = replay(this.sky.field, f.taps);
+    this.n = this.run.tick + 2 / DT;
+    this.camX = this.stage.homeX;
+    this.enter('ranks');
+    this.ui.ranks(`Cloud ${cloudReached(f.score)}`, rowsFor(this.store.top(this.sky.id, 3), f, this.store.placeOf(this.sky.id, f.score + 1), this.par.score, this.store.settings.pin, cloudReached), true, this.takeFor(f));
+  }
+
+  /** What to do with this flight: take it home from a booth, pass it on from a phone, or bring it from the queue to the booth. */
+  private takeFor(f: Flight): Take | null {
+    if (this.guest) {
+      const best = this.own() ?? f;
+      return { kind: 'pass', code: passFor({ sky: this.skyIndex, name: best.name, taps: best.taps }), best: best.id === f.id ? '' : best.score.toLocaleString('en-US') };
+    }
     const home = homeAddress(this.store.settings.home);
-    this.hasCode = !!home;
-    const link = home ? linkTo(home, { sky: this.skyIndex, name, taps: flight.taps }) : '';
-    this.ui.ranks(`${ordinal(place)} today`, rowsFor(top, flight, place, this.par.score, this.store.settings.pin, cloudReached), true, link);
+    return home ? { kind: matchMedia(PHONE).matches ? 'phone' : 'booth', code: linkTo(home, { sky: this.skyIndex, name: f.name, taps: f.taps }) } : null;
+  }
+
+  /** From a phone: the same link that is in the code, through whatever the visitor uses to write to friends. */
+  private async send(): Promise<void> {
+    const f = this.saved;
+    if (!f) return;
+    const url = linkTo(homeAddress(this.store.settings.home), { sky: this.skyIndex, name: f.name, taps: f.taps });
+    const text = `I reached Cloud ${cloudReached(f.score)} in Nine Clouds. Same sky, your turn.`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Nine Clouds', text, url });
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        this.ui.sent('Link copied');
+      }
+    } catch {
+      /* Closed again without sending. */
+    }
   }
 
   /* Input */
@@ -598,6 +698,7 @@ export class App {
       last: this.latest()?.name ?? '',
       pinned: this.store.pinned(this.sky.id)?.name ?? '',
       address: homeAddress(this.store.settings.home),
+      camera: this.boardOpen ? this.board.camera : this.desk.status,
       board: this.store.top(this.sky.id, 9).map(({ id, name }) => ({ id, name })),
     });
   }
@@ -618,12 +719,17 @@ export class App {
     }
     if (what === 'close') return this.crew(false);
     if (what === 'full') return this.fullscreen();
-    if (what === 'sound') {
+    if (what === 'camera') this.store.saveSettings({ camera: arg! });
+    else if (what === 'lens') {
+      if (this.boardOpen) this.bus.send({ t: 'lens' });
+      else void this.desk.other().then((camera) => camera && this.store.saveSettings({ camera }));
+    } else if (what === 'sound') {
       this.store.saveSettings({ sound: Number(arg) });
       this.sound.volume(Number(arg));
     } else if (what === 'prize') this.store.saveSettings({ prizeFrom: Number(arg) });
     else if (what === 'sky') {
       this.visit = null;
+      this.invited = '';
       this.store.saveSettings({ sky: arg === 'today' ? '' : idOf((this.skyIndex + 1) % SKIES.length) });
       this.enterTitle();
     } else if (what === 'pin') {
@@ -696,6 +802,11 @@ export class App {
     this.time += dt;
     this.phaseT += dt;
     this.ui.tick(dt);
+    this.desk.use(this.boardOpen ? '' : this.store.settings.camera);
+    this.desk.tick(dt);
+    /* The strip takes the lower edge between two flights, so the picture moves up a little. */
+    const safe = this.view.safe;
+    safe.h += ((this.desk.looking ? 1 - this.desk.share : 1) - safe.h) * Math.min(1, dt * 6);
     if (this.crewHold) {
       this.crewHold += dt;
       if (this.crewHold > 1.2) {
@@ -724,6 +835,7 @@ export class App {
         this.runDemo(dt);
         break;
       case 'showranks':
+        this.n += dt / DT;
         if (this.phaseT > RANKS_SECONDS) this.through(() => this.enterTitle());
         break;
       case 'play':
@@ -754,7 +866,8 @@ export class App {
       case 'ranks':
         this.n += dt / DT;
         this.idleFor += dt;
-        if (this.idleFor > (this.hasCode ? IDLE_CODE : IDLE_RANKS) * this.opts.idle) this.toTitle(true);
+        /* In the queue it can take a while until the camera is free. */
+        if (this.idleFor > (this.hasCode ? IDLE_CODE : IDLE_RANKS) * this.opts.idle && !this.guest) this.toTitle(true);
         break;
     }
   }
@@ -959,7 +1072,7 @@ export class App {
       st.squad(run, this.n, t, join, smooth(1.1, 1.8, since));
       st.clouds(run, this.n);
     }
-    if (this.phase !== 'title') st.home(this.phase === 'demo' || this.phase === 'showranks' ? null : run, t, this.n);
+    if (this.phase !== 'title') st.home(this.phase === 'demo' ? null : run, t, this.n);
     if (this.phase === 'play') this.drawCursor();
     if (this.phase === 'demo') this.drawHand();
     const w = this.wipe;

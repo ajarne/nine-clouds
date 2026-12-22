@@ -21,6 +21,8 @@ export interface Flight {
   used: number;
   linings: number;
   taps: Tap[];
+  /** Flown on a visitor's own phone and handed in through the camera. */
+  phone?: boolean;
 }
 
 export interface Settings {
@@ -32,8 +34,10 @@ export interface Settings {
   prizeText: string;
   /** Flight the crew has marked as the one to beat, e.g. a pro who came by. */
   pin: string;
-  /** Public address of the game, for the code that pilots take home. Empty = no code. */
+  /** Public address of the game, for the code that pilots take home. Empty = where this copy comes from. */
   home: string;
+  /** The queue flies on its phones and hands in at a camera. Empty = no camera, 'on' or the id of one. */
+  camera: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -43,6 +47,7 @@ export const DEFAULTS: Settings = {
   prizeText: 'Show this to the booth crew',
   pin: '',
   home: '',
+  camera: '',
 };
 
 const KEY = 'nine-clouds/flights/v1';
@@ -222,6 +227,12 @@ export class Store {
     return id ? (this.flights.find((f) => f.id === id && f.sky === sky) ?? null) : null;
   }
 
+  /** The same flight, whoever has signed it: the same taps at the same moments. */
+  twin(sky: string, taps: readonly Tap[]): Flight | null {
+    const same = (a: readonly Tap[]): boolean => a.length === taps.length && a.every((t, i) => t.tick === taps[i]!.tick && t.x === taps[i]!.x && t.y === taps[i]!.y);
+    return this.flights.find((f) => f.sky === sky && same(f.taps)) ?? null;
+  }
+
   count(sky: string): number {
     let n = 0;
     for (const f of this.flights) if (f.sky === sky) n++;
@@ -231,8 +242,8 @@ export class Store {
   csv(): string {
     const q = (s: string | number): string => `"${String(s).replace(/"/g, '""')}"`;
     const rows = this.flights.map((f) =>
-      [new Date(f.at).toISOString(), f.sky, f.name, f.score, f.home, f.used, f.linings].map(q).join(','),
+      [new Date(f.at).toISOString(), f.sky, f.name, f.score, f.home, f.used, f.linings, f.phone ? 'phone' : 'booth'].map(q).join(','),
     );
-    return ['time,sky,callsign,score,gliders home,clouds used,silver linings', ...rows].join('\r\n');
+    return ['time,sky,callsign,score,gliders home,clouds used,silver linings,flown on', ...rows].join('\r\n');
   }
 }

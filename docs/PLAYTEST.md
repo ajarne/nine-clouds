@@ -14,7 +14,8 @@ Invite two people who have never seen the game. Tell them they can stop at any p
 2. At the result, wait to see what the visitor taps. If a tip is available, check whether they notice **Replay tip**. Ask which cloud changed and what happened.
 3. Ask the first visitor to challenge the next person. Observe whether they find **Save flight** and **Challenge a friend**. Ask the second pilot to point to who is ahead during their flight.
 4. After the second landing, let them decide what to do next. Record whether either pilot asked to play again before you suggested it.
-5. Give both pilots another flight if they want one. Rotate which device and sound setting comes first for the next pair.
+5. With a camera for the queue, ask nobody to scan. Watch whether people do, how long it takes from the scan to the first flight, and whether they find out by themselves that the code goes back to the camera.
+6. Give both pilots another flight if they want one. Rotate which device and sound setting comes first for the next pair.
 
 ## Record observations
 

@@ -5,11 +5,11 @@
  */
 
 /** Per version, from 1: error correction codewords in each block, and number of blocks. */
-const EC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
-const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
+export const EC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24];
+export const BLOCKS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10];
 const LEVEL_M = 0;
 
-const sizeOf = (version: number): number => version * 4 + 17;
+export const sizeOf = (version: number): number => version * 4 + 17;
 
 /** Centres of the small alignment squares, along one side. */
 function alignments(version: number): number[] {
@@ -20,7 +20,7 @@ function alignments(version: number): number[] {
 }
 
 /** How many codewords fit, data and error correction together. */
-function codewords(version: number): number {
+export function codewords(version: number): number {
   const n = version > 1 ? Math.floor(version / 7) + 2 : 0;
   let modules = (16 * version + 128) * version + 64;
   if (n) modules -= (25 * n - 10) * n - 55;
@@ -31,7 +31,7 @@ function codewords(version: number): number {
 const dataWords = (version: number): number => codewords(version) - EC[version - 1]! * BLOCKS[version - 1]!;
 
 /* Arithmetic in GF(256) with the polynomial the standard uses. */
-function times(a: number, b: number): number {
+export function times(a: number, b: number): number {
   let r = 0;
   for (let i = 7; i >= 0; i--) {
     r = (r << 1) ^ ((r >> 7) * 0x11d);
@@ -101,7 +101,7 @@ function wrap(text: string): { version: number; words: number[] } {
   return { version, words };
 }
 
-const MASKS: Array<(x: number, y: number) => boolean> = [
+export const MASKS: Array<(x: number, y: number) => boolean> = [
   (x, y) => (x + y) % 2 === 0,
   (_, y) => y % 2 === 0,
   (x) => x % 3 === 0,
@@ -112,9 +112,18 @@ const MASKS: Array<(x: number, y: number) => boolean> = [
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 
-/** Rows of modules, true = dark. Without the quiet zone. */
-export function qr(text: string): boolean[][] {
-  const { version, words } = wrap(text);
+/** Everything in a code that does not depend on what it says. */
+export interface Frame {
+  n: number;
+  /** Rows of modules, true = dark. */
+  dark: boolean[][];
+  /** Modules that carry no data. */
+  fixed: boolean[][];
+  /** Where a module of the frame has to be dark or light, for whoever looks for a code in a picture. */
+  marks: Array<{ x: number; y: number; on: boolean }>;
+}
+
+export function frameOf(version: number): Frame {
   const n = sizeOf(version);
   const dark = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
   const fixed = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
@@ -155,35 +164,56 @@ export function qr(text: string): boolean[][] {
       set(b, a, ((bits >> i) & 1) === 1);
     }
   }
-  const format = (mask: number): void => {
-    const data = (LEVEL_M << 3) | mask;
-    let r = data;
-    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >> 9) * 0x537);
-    const bits = ((data << 10) | r) ^ 0x5412;
-    const bit = (i: number): boolean => ((bits >> i) & 1) === 1;
-    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
-    set(8, 7, bit(6));
-    set(8, 8, bit(7));
-    set(7, 8, bit(8));
-    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
-    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i));
-    for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i));
-    set(8, n - 8, true);
-  };
-  format(0);
+  const marks: Frame['marks'] = [];
+  fixed.forEach((row, y) => row.forEach((yes, x) => yes && marks.push({ x, y, on: dark[y]![x]! })));
+  for (const [x, y] of formatSpots(n).flat()) set(x, y, false);
+  set(8, n - 8, true);
+  return { n, dark, fixed, marks };
+}
 
-  /* Data runs up and down in columns two modules wide, from the lower right corner. */
-  let k = 0;
+/** The 15 bits that name the mask, lowest first. They are written twice. */
+export function formatSpots(n: number): Array<Array<[number, number]>> {
+  const one: Array<[number, number]> = [];
+  const two: Array<[number, number]> = [];
+  for (let i = 0; i < 15; i++) {
+    one.push(i < 6 ? [8, i] : i === 6 ? [8, 7] : i === 7 ? [8, 8] : i === 8 ? [7, 8] : [14 - i, 8]);
+    two.push(i < 8 ? [n - 1 - i, 8] : [8, n - 15 + i]);
+  }
+  return [one, two];
+}
+
+export function formatBits(mask: number): number {
+  const data = (LEVEL_M << 3) | mask;
+  let r = data;
+  for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >> 9) * 0x537);
+  return ((data << 10) | r) ^ 0x5412;
+}
+
+/** Data runs up and down in columns two modules wide, from the lower right corner. */
+export function* path({ n, fixed }: Frame): Generator<[number, number]> {
   for (let right = n - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5;
     for (let v = 0; v < n; v++) {
       const y = ((right + 1) & 2) === 0 ? n - 1 - v : v;
-      for (const x of [right, right - 1]) {
-        if (fixed[y]![x] || k >= words.length * 8) continue;
-        dark[y]![x] = ((words[k >> 3]! >> (7 - (k & 7))) & 1) === 1;
-        k++;
-      }
+      for (const x of [right, right - 1]) if (!fixed[y]![x]) yield [x, y];
     }
+  }
+}
+
+/** Rows of modules, true = dark. Without the quiet zone. */
+export function qr(text: string): boolean[][] {
+  const { version, words } = wrap(text);
+  const frame = frameOf(version);
+  const { n, dark, fixed } = frame;
+  const format = (mask: number): void => {
+    const bits = formatBits(mask);
+    for (const copy of formatSpots(n)) copy.forEach(([x, y], i) => (dark[y]![x] = ((bits >> i) & 1) === 1));
+  };
+  let k = 0;
+  for (const [x, y] of path(frame)) {
+    if (k >= words.length * 8) break;
+    dark[y]![x] = ((words[k >> 3]! >> (7 - (k & 7))) & 1) === 1;
+    k++;
   }
 
   const flip = (mask: number): void => {

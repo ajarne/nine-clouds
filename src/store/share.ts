@@ -93,12 +93,15 @@ export function decode(code: string): Shared | null {
   return { sky, name: tidy(new TextDecoder().decode(Uint8Array.from(name))), taps };
 }
 
+/** The game on the web. A copy that was started from a file sends phones here. */
+const PUBLIC = 'https://ajarne.github.io/nine-clouds/';
+
 /**
- * Where a code leads. The crew gives the public address of the game once (`?home=https://...`); a
- * copy that is served over https already knows its own. Without an address there is no code.
+ * Where a code leads: the address that the crew has set (`?home=https://...`), the one this copy is
+ * served from, or the public one.
  */
 export function homeAddress(set: string): string {
-  for (const a of [set, import.meta.env?.VITE_HOME ?? '', location.protocol === 'https:' ? location.origin + location.pathname : '']) {
+  for (const a of [set, location.protocol === 'https:' ? location.origin + location.pathname : '', PUBLIC]) {
     try {
       const u = new URL(a);
       if (u.protocol === 'https:' || u.protocol === 'http:') return `${u.origin}${u.pathname}`;
@@ -109,8 +112,26 @@ export function homeAddress(set: string): string {
   return '';
 }
 
-export const linkTo = (address: string, f: Shared): string => `${address}#f=${encode(f)}`;
+/** `booth`: there is a camera where this code hangs, so whoever flies it can hand the flight in there. */
+export const linkTo = (address: string, f: Shared, booth = false): string => `${address}#${booth ? 'b' : 'f'}=${encode(f)}`;
+
+export const isLink = (hash: string): boolean => /^#[bf]=/.test(hash);
+export const fromBooth = (hash: string): boolean => hash.startsWith('#b=');
 
 export function readLink(hash: string): Shared | null {
-  return hash.startsWith('#f=') ? decode(hash.slice(3)) : null;
+  return isLink(hash) ? decode(hash.slice(3)) : null;
+}
+
+/**
+ * The other way round, from a phone to the booth. Without the address the code has a third fewer dots,
+ * which is what counts for a webcam an arm's length away.
+ */
+const PASS = '9:';
+export const passFor = (f: Shared): string => PASS + encode(f);
+
+/** Whatever somebody holds up to the camera: a pass from a phone, or a link with a flight in it. */
+export function readPass(text: string): Shared | null {
+  if (text.startsWith(PASS)) return decode(text.slice(PASS.length));
+  const at = text.indexOf('#');
+  return at < 0 ? null : readLink(text.slice(at));
 }

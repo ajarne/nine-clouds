@@ -12,11 +12,19 @@ hand. This tests that decision: with one finger, in under a minute, for the pers
 A cloud burns away after about five seconds. Too early is as bad as too late, and one in the right place stops three lights. Save clouds, and you
 might still have the big golden one when dawn breaks.
 
+## The whole queue flies
+
+![The big screen shows a flight that somebody in the queue has flown on a phone. Below it, a code to scan and a camera that sees the phone](docs/images/queue.jpg)
+
+At a booth one person plays and fifteen wait. Here they do not have to. They scan the code on the big screen and fly the same sky on their own phones. Then they hold the phone up to a camera, and the flight is on the board.
+
+There is no server in between, and no app and no account. A flight is a sky and at most nine taps, so it fits into a code of 37<!--=pass.modules--> by 37<!--=pass.modules--> dots. The booth does not believe the score. It flies the taps again and writes down what comes out. Then the big screen shows that flight to everybody who waits.
+
 [Download the offline game](booth/nine-clouds.html) · [Race a friend](#try-a-race-on-your-own) · [See the coach replay](#replay-a-decision) · [Read the WebStorm workflow](AI_SHOWCASE.md) · [Check the evidence](EVIDENCE.md)
 
 ## Play a round
 
-1. Download [nine-clouds.html](booth/nine-clouds.html). On a repository file preview, choose **Download raw file**. Open the saved file in Chrome or Edge with WebGL 2 enabled. The whole game fits in about 303<!--=file.kB--> kB and works offline.
+1. Download [nine-clouds.html](booth/nine-clouds.html). On a repository file preview, choose **Download raw file**. Open the saved file in Chrome or Edge with WebGL 2 enabled. The whole game fits in about 330<!--=file.kB--> kB and works offline.
 2. Tap anywhere. The squad flies by itself. When the first light slows the action, tap the marked spot. Then look for the next beam crossing the route.
 3. Click to open a cloud. On a touch screen, aim with your finger and lift to place it. A cloud lasts about five seconds. Too close to a lamp, it burns away sooner.
 4. Tap **Save flight** to use the suggested callsign, or tap the name to change it first. Choose **Challenge a friend** and hand over the screen.
@@ -62,11 +70,14 @@ A general tip appears when the coach has no specific change to show. To see a gu
 2. Choose a sky, volume and optional prize threshold. The daily sky changes at local midnight. Pick a different sky to run another round with a new board.
 3. Choose **Open the board**, drag the second window to the audience display and press **F** for full screen. The audience sees the current flight, the live margin during a race and the standings. Between pilots it can replay the leading flight or a pinned guest.
 4. After a guest flies, use **Make it the one to beat** to pin the latest flight. For a visitor’s own recording, configure a public address as described below.
-5. The on-screen keyboard filters names. The crew can remove a name from the top of the board and export results with **Save as CSV**. For a short trial with people, use the [booth playtest guide](docs/PLAYTEST.md).
+5. Let the queue fly. Point a webcam at the people who wait and choose **Camera** under **Phones from the queue**. The strip with the code appears on the board, or on the title screen of a booth with a single display. The picture stays in that window. Nothing is recorded or sent. Flights from a phone carry a small phone on the board, so the crew can keep prizes for flights at the booth.
+6. The on-screen keyboard filters names. The crew can remove a name from the top of the board and export results with **Save as CSV**. For a short trial with people, use the [booth playtest guide](docs/PLAYTEST.md).
 
 A flight left idle after placing a cloud saves under the last callsign or a generated one. A flight with no clouds times out without an automatic save. Scores stay in the local browser profile. The game uses local storage and IndexedDB where available. Clearing both removes the saved history.
 
-**Take the flight home.** A copy served over HTTPS uses its own address. For an offline booth, open the file once with `?home=` followed by the public game URL. The QR code on the saved ranking carries the sky, callsign and taps. A phone opening that link gets the same flight to beat. The phone needs a connection for its first visit.
+**Take the flight home.** The QR code on the saved ranking carries the sky, callsign and taps. A phone opening that link gets the same flight to beat. All codes lead to the public game. A copy served over HTTPS uses its own address, and `?home=` followed by another one changes it. Phones need a connection for their first visit. The booth needs none.
+
+**Try the queue on your own.** Open the game on a laptop, press **O**, choose **Camera** and go back to the sky. Scan the code with your phone, fly, choose **Save flight**, and hold the phone up to the laptop, about a forearm away.
 
 ## Does planning pay?
 
@@ -84,9 +95,9 @@ The best of 2,196<!--=random.runs--> random flights reached Cloud 2<!--=random.b
 
 ## Built with WebStorm
 
-**Rehearse the booth before opening.** After the [build and browser setup](#run-from-source), choose **Booth rehearsal** from the [shared run configurations](.run/) or run `npm run rehearsal`. A single browser runs the portable file offline. The drills reload the audience window during a race, reset the graphics on both screens, test the handoff after a coach replay, move a cloud when all nine stopped light and check a CSV export after reloading. The report in `pictures/rehearsal/README.md` includes the tested file’s fingerprint, screenshots and a checklist for the crew.
+**Rehearse the booth before opening.** After the [build and browser setup](#run-from-source), choose **Booth rehearsal** from the [shared run configurations](.run/) or run `npm run rehearsal`. A single browser runs the portable file offline. The seven drills reload the audience window during a race, reset the graphics on both screens, test the handoff after a coach replay, move a cloud when all nine stopped light, take in a flight from a phone and check a CSV export after reloading. For the phone, a second browser scans the big screen, flies, and is held up to a made-up webcam. The report in `pictures/rehearsal/README.md` includes the tested file’s fingerprint, screenshots and a checklist for the crew.
 
-WebStorm’s bundled Node.js reporter recorded [the test events](evidence/rehearsal/webstorm.txt). The [reproduction guide](docs/webstorm/README.md#run-the-booth-rehearsal) explains how to run it with a local WebStorm installation.
+WebStorm’s bundled Node.js reporter recorded [the events of the first six drills](evidence/rehearsal/webstorm.txt). The [reproduction guide](docs/webstorm/README.md#run-the-booth-rehearsal) explains how to run it with a local WebStorm installation.
 
 WebStorm’s command-line inspections flagged duplicate graphics recovery logic in the game and the audience window. Both now share [one recovery routine](src/render/recover.ts). A browser check forces a graphics reset in each window during a race and compares the flight states. See the [inspection reports and reproduction steps](docs/webstorm/README.md) and [AI workflow story](AI_SHOWCASE.md).
 
@@ -109,7 +120,7 @@ npm run verify
 * `npm run build` type-checks the code, builds the hosted site in `dist/` and writes the portable HTML in `booth/`.
 * `npm run verify` runs the build, unit tests and browser checks in sequence.
 * After building, `node tools/e2e.ts handoff` runs the race and coach replay check. `node tools/race-film.ts` produces stills in `pictures/` using the scripted demo flights.
-* The [simulation](src/sim) owns the rules, [playback](src/sim/playback.ts) replays taps by tick, [WebGL](src/render) draws the sky, and [Web Audio](src/audio) synthesises the score and sound effects. There are no runtime libraries.
+* The [simulation](src/sim) owns the rules, [playback](src/sim/playback.ts) replays taps by tick, [WebGL](src/render) draws the sky, and [Web Audio](src/audio) synthesises the score and sound effects. The codes are [written](src/ui/qr.ts) and [read](src/ui/read-qr.ts) by the game itself. There are no runtime libraries.
 
 ## Credits and licence
 

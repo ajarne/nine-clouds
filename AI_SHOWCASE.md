@@ -32,6 +32,14 @@ The [booth rehearsal](tools/booth/rehearsal.test.ts) opens the audience window t
 
 In the [recorded run](evidence/rehearsal/README.md), both windows recovered the same finishing margin and the flight fingerprints matched. The other drills cover a shared flight link, WebGL resets, the coach and handoff, and the crew’s CSV export. WebStorm’s own Node.js test reporter emitted the [suite and test events with source locations](evidence/rehearsal/webstorm.txt). The crew gets a separate checklist for the venue.
 
+## Fifteen people wait
+
+One plays, fifteen wait. The usual answer is a server: phones join a room, and the booth is lost when the hall's Wi-Fi is. A flight in this game is a sky and at most nine taps. That fits into a code, so the queue can carry its flights to the booth in its hands.
+
+Claude wrote the reader for these codes without a library. Its own tests would have been worth little, because the same agent had written the codes. So [jsQR](https://github.com/cozmo/jsQR), somebody else's reader, looks at the same 1,200 [made-up camera pictures](tools/camera-view.ts), tilted, blurred and with a lamp in the glass. In a hasty hand it reads 63.5%<!--=camera.hastyOther--> of them, ours 83.0%<!--=camera.hasty-->.
+
+Then the [rehearsal](tools/booth/rehearsal.test.ts) got a seventh drill with nothing in it but codes. jsQR scans a screenshot of the big screen. A second browser opens what it says, flies and photographs its own screen. That picture is tilted in front of Chrome's camera, and the flight has to arrive on the board with the score that the phone showed. The first version of that drill failed, and rightly: phone and booth shared a browser, so the board had heard of the flight before anybody held anything up.
+
 ## Let the player check the advice
 
 The first tutorial once put a ring in the middle of a lit stretch of route. Following it immediately failed on 187<!--=mark.before--> of 366<!--=skies.count--> skies because the cloud expired too soon. The [timing check](tools/pace.ts) tries the mark throughout its visible window. The revised mark failed on 0<!--=mark.wrong--> tested skies.
