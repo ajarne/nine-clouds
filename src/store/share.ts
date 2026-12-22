@@ -115,7 +115,7 @@ export function homeAddress(set: string): string {
 /** `booth`: there is a camera where this code hangs, so whoever flies it can hand the flight in there. */
 export const linkTo = (address: string, f: Shared, booth = false): string => `${address}#${booth ? 'b' : 'f'}=${encode(f)}`;
 
-export const isLink = (hash: string): boolean => /^#[bf]=/.test(hash);
+const isLink = (hash: string): boolean => /^#[bf]=/.test(hash);
 export const fromBooth = (hash: string): boolean => hash.startsWith('#b=');
 
 export function readLink(hash: string): Shared | null {

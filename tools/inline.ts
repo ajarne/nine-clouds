@@ -44,7 +44,8 @@ writeFileSync(join(dist, '../booth/nine-clouds.html'), html);
 
 const files = walk(dist)
   .map((f) => relative(dist, f).replaceAll('\\', '/'))
-  .filter((f) => f !== 'sw.js' && f !== 'nine-clouds.html' && !f.endsWith('.map'));
+  /* The picture for link previews is for other websites, not for players. */
+  .filter((f) => f !== 'sw.js' && f !== 'nine-clouds.html' && f !== 'share.jpg' && !f.endsWith('.map'));
 const version = createHash('sha256').update(files.map((f) => readFileSync(join(dist, f), 'latin1')).join()).digest('hex').slice(0, 12);
 const sw = readFileSync(join(dist, 'sw.js'), 'utf8')
   .replace('__VERSION__', version)
