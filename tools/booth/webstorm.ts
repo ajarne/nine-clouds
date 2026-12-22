@@ -30,10 +30,12 @@ const status = new Promise<number>((ok, fail) => {
   child.once('close', (code) => ok(code ?? 1));
 });
 const events: string[] = [];
+// Suite and test URLs escape dots in the project path. File URLs leave them alone.
+const escapedRoot = process.cwd().replaceAll('.', '\\.');
 const source = createInterface({ input: child.stdout });
 for await (const line of source) {
   console.log(line);
-  if (line.startsWith('##teamcity[')) events.push(line.replaceAll(process.cwd(), '$PROJECT_DIR$'));
+  if (line.startsWith('##teamcity[')) events.push(line.replaceAll(escapedRoot, '$PROJECT_DIR$').replaceAll(process.cwd(), '$PROJECT_DIR$'));
 }
 const code = await status;
 if (code !== 0) process.exitCode = code;

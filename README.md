@@ -97,7 +97,7 @@ The best of 2,196<!--=random.runs--> random flights reached Cloud 2<!--=random.b
 
 **Rehearse the booth before opening.** After the [build and browser setup](#run-from-source), choose **Booth rehearsal** from the [shared run configurations](.run/) or run `npm run rehearsal`. A single browser runs the portable file offline. The seven drills reload the audience window during a race, reset the graphics on both screens, test the handoff after a coach replay, move a cloud when all nine stopped light, take in a flight from a phone and check a CSV export after reloading. For the phone, a second browser scans the big screen, flies, and is held up to a made-up webcam. The report in `pictures/rehearsal/README.md` includes the tested file’s fingerprint, screenshots and a checklist for the crew.
 
-WebStorm’s bundled Node.js reporter recorded [the events of the first six drills](evidence/rehearsal/webstorm.txt). The [reproduction guide](docs/webstorm/README.md#run-the-booth-rehearsal) explains how to run it with a local WebStorm installation.
+WebStorm’s bundled Node.js reporter recorded [the events of all seven drills](evidence/rehearsal/webstorm.txt). The [reproduction guide](docs/webstorm/README.md#run-the-booth-rehearsal) explains how to run it with a local WebStorm installation.
 
 WebStorm’s command-line inspections flagged duplicate graphics recovery logic in the game and the audience window. Both now share [one recovery routine](src/render/recover.ts). A browser check forces a graphics reset in each window during a race and compares the flight states. See the [inspection reports and reproduction steps](docs/webstorm/README.md) and [AI workflow story](AI_SHOWCASE.md).
 

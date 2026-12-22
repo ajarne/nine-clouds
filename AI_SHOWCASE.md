@@ -30,7 +30,7 @@ A test can pass while quietly giving both screens information a real booth would
 
 The [booth rehearsal](tools/booth/rehearsal.test.ts) opens the audience window through the crew controls in an offline browser. During a race, the test reloads the audience window. The new window has to request the flight, recover the previous taps and catch up using the actual game messages.
 
-In the [recorded run](evidence/rehearsal/README.md), both windows recovered the same finishing margin and the flight fingerprints matched. The other drills cover a shared flight link, WebGL resets, the coach and handoff, and the crew’s CSV export. WebStorm’s own Node.js test reporter emitted the [suite and test events with source locations](evidence/rehearsal/webstorm.txt). The crew gets a separate checklist for the venue.
+In the [recorded run](evidence/rehearsal/README.md), both windows recovered the same finishing margin and the flight fingerprints matched. The queue drill takes a phone flight back through a simulated webcam. It checks the replay fingerprint against the phone and counts the score once. The other drills cover a shared flight link, WebGL resets, the coach and handoff, and the crew’s CSV export. WebStorm’s own Node.js test reporter emitted the [suite and test events with source locations](evidence/rehearsal/webstorm.txt). The crew gets a separate checklist for the venue.
 
 ## Fifteen people wait
 

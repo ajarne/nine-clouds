@@ -299,9 +299,11 @@ describe(suite, { concurrency: false }, () => {
     await pocket.close();
 
     // Ana holds the phone up. Nothing else connects the two.
-    await holdUp(p.context(), picture, lens);
     await switchCamera('');
     await board.waitForFunction('!nine.desk.on');
+    // Release the blank camera before replacing its looping file. Some Chrome
+    // builds keep reading the old frames if the file changes during capture.
+    await holdUp(p.context(), picture, lens);
     await switchCamera('on');
     await board.waitForFunction('nine.store.flights.some(f => f.phone)', undefined, { timeout: 20000 });
     await board.waitForFunction('document.querySelector(".b-what").textContent === "From the queue" && nine.n > 420', undefined, { timeout: 40000 });

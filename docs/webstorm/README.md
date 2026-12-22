@@ -58,6 +58,6 @@ A filtered run leaves an incomplete checklist. Run the full suite again before o
 
 ### Recorded run
 
-WebStorm 2026.3.2’s bundled Node.js reporter ran from the command line on Apple silicon. The [event transcript](../../evidence/rehearsal/webstorm.txt) contains the suite, six tests and their source locations. The browser was headless Chrome with `NINE_HARDWARE=1` and `CHROME_PATH` set to the installed executable. The reporter ran locally. No IDE window, TeamCity server or physical booth was used for this run.
+WebStorm 2026.3.2’s bundled Node.js reporter ran from the command line on Apple silicon. The [event transcript](../../evidence/rehearsal/webstorm.txt) contains the suite, seven tests and their source locations. The browser was headless Chrome with `NINE_HARDWARE=1` and `CHROME_PATH` set to the installed executable. The reporter ran locally. No IDE window, TeamCity server or physical booth was used for this run.
 
 It is from 20 December 2026. The seventh drill, a flight from a phone, came two days later. The [current report](../../evidence/rehearsal/README.md) has all seven, from the standalone command and with the fingerprint of the file in `booth/`.
