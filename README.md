@@ -4,11 +4,15 @@
 
 **Five paper gliders. Nine clouds. Can you bring the whole squad home?**
 
-Tap to block a lighthouse beam before it crosses the dotted flight path. A single cloud can catch two lights. Time it well and you might still have the big golden cloud when dawn breaks.
+![Light grounds a glider. A cloud stops the light, and the next one stands where two lights meet the route](docs/images/play.webp)
 
-[Download the offline game](booth/nine-clouds.html) · [See the coach replay](#replay-a-decision) · [Read the WebStorm workflow](AI_SHOWCASE.md) · [Check the evidence](EVIDENCE.md)
+In a tactical shooter, a cloud would be a smoke. Which line of sight matters, for how long, and what can you spend on it? Aim trainers test the
+hand. This tests that decision: with one finger, in under a minute, for the person who happens to walk past a booth.
 
-![A cloud blocks two lights and puts the current pilot ahead of the recorded flight](docs/images/race.jpg)
+A cloud burns away after about five seconds. Too early is as bad as too late, and one in the right place stops three lights. Save clouds, and you
+might still have the big golden one when dawn breaks.
+
+[Download the offline game](booth/nine-clouds.html) · [Race a friend](#try-a-race-on-your-own) · [See the coach replay](#replay-a-decision) · [Read the WebStorm workflow](AI_SHOWCASE.md) · [Check the evidence](EVIDENCE.md)
 
 ## Play a round
 
@@ -22,6 +26,8 @@ A typical full flight lasts 47<!--=seconds.total--> seconds. The next pilot gets
 **Fly again** races your last flight unless a guest is pinned. **Challenge a friend** hands off just this flight and leaves the crew’s guest setting intact. **Next pilot** returns to the regular title screen.
 
 ## Try a race on your own
+
+![A cloud blocks two lights and puts the current pilot ahead of the recorded flight](docs/images/race.jpg)
 
 Mika is a scripted pilot from the demo. In a fresh browser profile, open the game. Append this fragment to the address, press Enter, then reload the page. That saves Mika’s flight on the local board and pins it as the score to beat. Tap to start.
 
