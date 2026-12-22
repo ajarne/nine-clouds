@@ -72,6 +72,11 @@ export class Sound {
     } else void c.resume();
   }
 
+  /** A phone that waits in a queue with its code on the screen needs no music. The next tap brings it back. */
+  rest(): void {
+    if ((this.ctx as AudioContext | null)?.state === 'running') this.sleep(true);
+  }
+
   attach(ctx: BaseAudioContext): void {
     this.ctx = ctx;
     const limit = ctx.createDynamicsCompressor();

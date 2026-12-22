@@ -564,7 +564,7 @@ export class App {
 
   /** From a phone: the same link that is in the code, through whatever the visitor uses to write to friends. */
   private async send(): Promise<void> {
-    const f = this.saved;
+    const f = (this.guest && this.own()) || this.saved;
     if (!f) return;
     const url = linkTo(homeAddress(this.store.settings.home), { sky: this.skyIndex, name: f.name, taps: f.taps });
     const text = `I reached Cloud ${cloudReached(f.score)} in Nine Clouds. Same sky, your turn.`;
@@ -866,8 +866,10 @@ export class App {
       case 'ranks':
         this.n += dt / DT;
         this.idleFor += dt;
+        if (this.idleFor <= (this.hasCode ? IDLE_CODE : IDLE_RANKS) * this.opts.idle) break;
         /* In the queue it can take a while until the camera is free. */
-        if (this.idleFor > (this.hasCode ? IDLE_CODE : IDLE_RANKS) * this.opts.idle && !this.guest) this.toTitle(true);
+        if (this.guest) this.sound.rest();
+        else this.toTitle(true);
         break;
     }
   }

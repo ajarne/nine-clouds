@@ -76,6 +76,8 @@ export class BoardScreen {
   private readonly desk: Desk;
   /** Flights from the queue that the big screen has not shown yet. */
   private guests: Flight[] = [];
+  /** The flight that is being shown again. */
+  private showing = '';
   private here = 0;
 
   constructor(canvas: HTMLCanvasElement, root: HTMLElement, quality: number | null) {
@@ -113,6 +115,8 @@ export class BoardScreen {
     this.replayBest();
     this.store.onChange(() => {
       this.invite();
+      /* The crew has taken this name off the board, so it has to go from the picture, too. */
+      if (this.mode === 'replay' && this.showing && !this.has(this.showing)) this.replayBest();
       this.list();
       this.desk.use(this.store.settings.camera);
     });
@@ -178,6 +182,7 @@ export class BoardScreen {
         if (m.flight === this.flight && this.mode === 'live') return;
         this.setSky(m.sky);
         this.mode = 'live';
+        this.showing = '';
         this.flight = m.flight;
         this.run = new Run(this.sky.field);
         this.ghost = m.rival ? new Playback(this.sky.field, m.rival.taps) : null;
@@ -241,7 +246,10 @@ export class BoardScreen {
   /** Somebody from the queue has held up a phone. */
   private arrived(code: string): ReturnType<typeof slipFor> {
     const a = arrive(code, this.sky, this.store);
-    if (a?.kind === 'new') {
+    if (a?.kind === 'known') {
+      this.me = a.flight.id;
+      this.list();
+    } else if (a?.kind === 'new') {
       this.me = a.flight.id;
       this.guests.push(a.flight);
       this.bus.send({ t: 'landed' });
@@ -251,17 +259,23 @@ export class BoardScreen {
     return slipFor(a, this.mode === 'replay' ? 'Watch it up there.' : 'Your flight is up next.');
   }
 
+  private has(id: string): boolean {
+    return this.store.flights.some((f) => f.id === id);
+  }
+
   /** Between pilots: whoever has just handed in a flight sees it here. Then the flight to beat and the best of the day take turns. */
   private replayBest(): void {
     this.mode = 'replay';
     this.ghost = null;
     this.race.reset('');
     this.flight = '';
+    this.guests = this.guests.filter((f) => f.sky === this.sky.id && this.has(f.id));
     const guest = this.guests.shift();
     const top = this.store.top(this.sky.id, 1)[0];
     const pin = this.store.pinned(this.sky.id);
     const showPin = !guest && !!pin && (!top || pin.id === top.id || this.turn++ % 2 === 0);
     const best = guest ?? (showPin ? pin : top);
+    this.showing = best?.id ?? '';
     this.run = new Run(this.sky.field);
     this.stage.liningAt.clear();
     this.queue = (best ? best.taps : this.par.taps).slice();

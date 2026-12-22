@@ -24,7 +24,7 @@ There is no server in between, and no app and no account. A flight is a sky and 
 
 ## Play a round
 
-1. Download [nine-clouds.html](booth/nine-clouds.html). On a repository file preview, choose **Download raw file**. Open the saved file in Chrome or Edge with WebGL 2 enabled. The whole game fits in about 330<!--=file.kB--> kB and works offline.
+1. Download [nine-clouds.html](booth/nine-clouds.html). On a repository file preview, choose **Download raw file**. Open the saved file in Chrome or Edge with WebGL 2 enabled. The whole game fits in about 331<!--=file.kB--> kB and works offline.
 2. Tap anywhere. The squad flies by itself. When the first light slows the action, tap the marked spot. Then look for the next beam crossing the route.
 3. Click to open a cloud. On a touch screen, aim with your finger and lift to place it. A cloud lasts about five seconds. Too close to a lamp, it burns away sooner.
 4. Tap **Save flight** to use the suggested callsign, or tap the name to change it first. Choose **Challenge a friend** and hand over the screen.

@@ -313,7 +313,16 @@ describe(suite, { concurrency: false }, () => {
     assert.equal(await board.evaluate('nine.state.hash'), hash);
     await settle(p);
     assert.deepEqual(await p.evaluate('nine.store.flights.map(f => [f.name, f.score, !!f.phone])'), [['Ana', score, true], ['Mika', 5776, false]]);
-    return `A phone scanned the board, flew the same sky and showed its code to the camera. The booth flew it again: ${score.toLocaleString('en-US')}, the same as on the phone, and it is on the board once.`;
+
+    // The crew takes the name off the board. It has to disappear from the big picture as well.
+    assert.match((await board.textContent('.b-who'))!, /Ana/);
+    await p.keyboard.press('o');
+    await settle(p);
+    const name = p.locator('.crew .names button', { hasText: 'Ana' });
+    await name.click();
+    await p.locator('.crew .names button.on').click();
+    await board.waitForFunction('!document.querySelector(".b-live").textContent.includes("Ana") && nine.store.flights.length === 1');
+    return `A phone scanned the board, flew the same sky and showed its code to the camera. The booth flew it again: ${score.toLocaleString('en-US')}, the same as on the phone, and it is on the board once. When the crew takes the name off, it leaves the big picture, too.`;
   }, true);
 
   drill('Export scores after a reload', async (p) => {
