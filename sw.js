@@ -1,7 +1,7 @@
 /* Keeps the whole game on the machine after the first visit. The build fills in the list. */
 const PREFIX = 'nine-clouds/' + self.registration.scope + '/';
-const VERSION = PREFIX + '136051d7b9de';
-const FILES = ["./","./assets/bagel-fat-one-latin-400-normal-CB1T13M1.woff2","./assets/index-C1xY8kDN.css","./assets/index-CiATWyex.js","./assets/kodchasan-latin-500-normal-Bheb-qS4.woff2","./assets/kodchasan-latin-700-normal-BYEX2bkL.woff2","./assets/kodchasan-latin-ext-500-normal-CSFfaERC.woff2","./assets/kodchasan-latin-ext-700-normal-BVFVi71M.woff2","./icon.svg","./index.html","./licences/MIT-NineClouds.txt","./licences/OFL-BagelFatOne.txt","./licences/OFL-Kodchasan.txt"];
+const VERSION = PREFIX + 'd1e7e26423cb';
+const FILES = ["./","./assets/bagel-fat-one-latin-400-normal-CB1T13M1.woff2","./assets/index-0a1F1rMq.css","./assets/index-BqyOg0uC.js","./assets/kodchasan-latin-500-normal-Bheb-qS4.woff2","./assets/kodchasan-latin-700-normal-BYEX2bkL.woff2","./assets/kodchasan-latin-ext-500-normal-CSFfaERC.woff2","./assets/kodchasan-latin-ext-700-normal-BVFVi71M.woff2","./icon.svg","./index.html","./licences/MIT-NineClouds.txt","./licences/OFL-BagelFatOne.txt","./licences/OFL-Kodchasan.txt"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
