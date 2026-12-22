@@ -1570,6 +1570,20 @@ body.has-desk .b-take {
   }
 }
 @media (max-aspect-ratio: 86/100) and (max-width: 560px) {
+  /* A long share label must never stretch the grid that also holds the scores. */
+  .ranks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ranks .acts {
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ranks .acts button {
+    white-space: normal;
+    text-wrap: balance;
+    min-width: 0;
+    padding-inline: calc(10 * var(--u));
+  }
   .result .reached {
     display: none;
   }
