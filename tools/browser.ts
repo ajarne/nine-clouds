@@ -33,12 +33,24 @@ function where(): { executablePath?: string } {
   throw new Error('No browser found. Run once: npx playwright-core install chromium (or set CHROME_PATH to your Chrome)');
 }
 
+/** On a busy machine a browser sometimes needs a second try to start. */
+async function twice<T>(start: () => Promise<T>): Promise<T> {
+  try {
+    return await start();
+  } catch (error) {
+    console.log(`The browser did not start, trying once more. ${String(error).split('\n')[0]}`);
+    return start();
+  }
+}
+
 export async function launch(extra: string[] = [], without: string[] = []): Promise<Browser> {
-  return chromium.launch({ ...where(), headless: true, args: [...ARGS.filter((a) => !without.includes(a)), ...extra] });
+  const options = { ...where(), headless: true, args: [...ARGS.filter((a) => !without.includes(a)), ...extra] };
+  return twice(() => chromium.launch(options));
 }
 
 export async function launchPersistent(dir: string, extra: string[] = []): Promise<BrowserContext> {
-  return chromium.launchPersistentContext(dir, { ...where(), headless: true, args: [...ARGS, ...extra] });
+  const options = { ...where(), headless: true, args: [...ARGS, ...extra] };
+  return twice(() => chromium.launchPersistentContext(dir, options));
 }
 
 /** The pixels of a screenshot, unpacked by the browser that took it. */
