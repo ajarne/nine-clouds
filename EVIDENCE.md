@@ -173,6 +173,6 @@ These pictures were computed. They leave open how a cheap webcam copes with a da
 
 * **Visitor response.** There is no recorded human playtest. The [booth guide](docs/PLAYTEST.md) suggests how to check comprehension, replay interest and time between pilots.
 * **Venue conditions.** A physical touch screen, an actual second monitor and a loud hall remain untested.
-* **Other browsers.** The new race and recovery checks used Chrome. Earlier scripted flights in Firefox 162<!--=firefox.version--> and WebKit 2.52<!--=webkit.version--> logged no<!--=firefox.errors--> errors (`node tools/other-browsers.ts`). Safari itself and the audience window in other browsers remain untested.
+* **Other browsers.** Firefox 162<!--=firefox.version--> and WebKit 2.52<!--=webkit.version--> played a scripted flight, read a flight off a phone’s code and showed both on the audience window with no<!--=firefox.errors--> errors (`node tools/other-browsers.ts`, a canvas stands in for the camera). The race between two screens and the recovery from lost graphics were only checked in Chrome. Safari itself remains untested.
 * **Competition conditions.** Later visitors can learn the route by watching others. A fixed prize threshold or periodic change of sky can limit that advantage. The autopilot explores a limited set of plans and makes no guarantee of optimal play.
 * **Language.** The callsign filter covers a short list of mostly English words. The crew can remove inappropriate names from the top of the board.

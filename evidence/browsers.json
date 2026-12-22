@@ -1,16 +1,20 @@
 {
  "firefox": {
   "version": "162.0",
-  "clouds": 7,
-  "errors": [],
+  "clouds": 6,
   "home": 5,
-  "stored": 1
+  "stored": 1,
+  "camera": 3685,
+  "board": 2,
+  "errors": []
  },
  "webkit": {
   "version": "2.52.6",
-  "errors": [],
-  "home": 4,
-  "clouds": 7,
-  "stored": 1
+  "home": 5,
+  "clouds": 6,
+  "stored": 1,
+  "camera": 3685,
+  "board": 2,
+  "errors": []
  }
 }
